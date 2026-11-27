@@ -225,6 +225,22 @@ tr.row-picked td { background: #fdf6d8; }
 .explorer-table td.src { font-size: 0.82rem; color: var(--muted); }
 .explorer-table thead th button:hover { text-decoration: underline; }
 
+/* Rankings page */
+.rank-row--ng .hbar-name { color: var(--green-deep); }
+.rank-row--ng .hbar-fill { background: var(--green); }
+.rank-row .hbar-val { white-space: nowrap; }
+.rank-row--ng { background: #e8f2ec; border-radius: 0.4rem; }
+
+/* Zones page */
+.zone-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 0.9rem; margin: 0.9rem 0; }
+.zone-card { border: 1px solid var(--line); border-radius: 0.6rem; padding: 1rem 1.1rem; background: #fff; }
+.zone-card h3 { margin-top: 0; }
+.zone-pop { font-size: 0.95rem; }
+.zone-card .glance { grid-template-columns: 1fr; gap: 0.4rem; }
+
+/* State rankings on the States page */
+.rank-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.5rem 1.8rem; }
+
 /* Phone layout */
 @media (max-width: 680px) {
   body { font-size: 16px; }

@@ -10,7 +10,7 @@ export const META = {
   capital: "Abuja",
   government: "Federal republic — 36 states and the Federal Capital Territory",
   currency: "Naira (NGN)",
-  updated: "27 November 2026",
+  updated: "28 November 2026",
   note: "Latest full-year figures are for 2024 unless a figure names another year.",
 };
 
@@ -209,6 +209,48 @@ export const SERIES = {
     years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
     values: [20.20, 20.06, 19.92, 19.78, 19.64, 19.50, 19.37, 19.23, 19.09, 18.95],
   },
+  ageDependency: {
+    label: "Age dependency ratio",
+    unit: "dependants per 100 working-age people",
+    source: "World Bank, World Development Indicators (SP.POP.DPND)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [89.72, 89.06, 88.13, 87.06, 85.88, 84.53, 83.10, 81.69, 80.25, 78.77],
+  },
+  ruralPop: {
+    label: "Rural population",
+    unit: "% of population",
+    source: "World Bank, World Development Indicators (SP.RUR.TOTL.ZS)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [44.27, 43.46, 42.65, 41.84, 41.04, 40.23, 39.43, 38.63, 37.83, 37.02],
+  },
+  gdpPerCapitaPpp: {
+    label: "GDP per capita (PPP)",
+    unit: "US$ (PPP)",
+    source: "World Bank, World Development Indicators (NY.GDP.PCAP.PP.CD)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [7307.84, 7072.50, 7036.67, 7158.17, 7551.39, 7414.77, 7588.48, 8303.64, 8711.69, 9099.87],
+  },
+  elecAccessRural: {
+    label: "Access to electricity, rural",
+    unit: "% of rural population",
+    source: "World Bank, World Development Indicators (EG.ELC.ACCS.RU.ZS)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [25.9, 34.0, 22.6, 31.0, 25.5, 24.6, 26.3, 27.0, 32.9, 23.5],
+  },
+  elecAccessUrban: {
+    label: "Access to electricity, urban",
+    unit: "% of urban population",
+    source: "World Bank, World Development Indicators (EG.ELC.ACCS.UR.ZS)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [81.5, 86.0, 86.8, 81.7, 83.9, 83.9, 89.2, 89.0, 85.0, 85.5],
+  },
+  remittances: {
+    label: "Personal remittances received",
+    unit: "US$ billion",
+    source: "World Bank, World Development Indicators (BX.TRF.PWKR.CD.DT) — money sent home by Nigerians living abroad",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [20.63, 19.70, 22.04, 24.31, 23.81, 17.21, 19.48, 20.13, 19.55, 22.13],
+  },
 };
 
 // Single headline facts, each with its value, its year and its source.
@@ -233,7 +275,42 @@ export const FACTS = [
   { id: "mobile", label: "Mobile subscriptions", value: "70.8 per 100 people", detail: "2024 · World Bank, World Development Indicators", section: "education" },
   { id: "cooking", label: "Clean cooking access", value: "28%", detail: "2024 · World Bank, World Development Indicators", section: "health" },
   { id: "forest", label: "Forest area", value: "18.9% of land", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
+  { id: "gdp-ppp-pc", label: "GDP per capita (PPP)", value: "$9,100", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
+  { id: "rural", label: "Rural population", value: "37.0%", detail: "2024 · World Bank, World Development Indicators", section: "population" },
+  { id: "dependency", label: "Age dependency ratio", value: "78.8 per 100", detail: "2024 · World Bank, World Development Indicators", section: "population" },
+  { id: "remit", label: "Remittances received", value: "$22.1 billion", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
+  { id: "elec-urban", label: "Electricity access, urban", value: "85.5%", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
+  { id: "elec-rural", label: "Electricity access, rural", value: "23.5%", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
 ];
+
+// The national poverty line, for the poverty-line checker on the Tools page:
+// ₦137,430 per person per year, set by the NBS in the Nigeria Living
+// Standards Survey 2018-19 ("Poverty and Inequality in Nigeria 2019").
+// The checker inflates it to 2024 naira with the site's own CPI series.
+export const POVERTY_LINE = {
+  perPersonPerYear: 137430,
+  year: 2019,
+  source: "National Bureau of Statistics, Nigeria Living Standards Survey 2018-19",
+};
+
+// Nigeria against six African peers, 2024 — every figure from the World
+// Bank, World Development Indicators, fetched 27 November 2026.
+// population: SP.POP.TOTL. gdp: NY.GDP.MKTP.CD, in US$ billion.
+// gdpPerCapita: the WDI series NY.GDP.PCAP.CD, which is GDP divided by
+//   population — the values below are that division, rounded to the dollar,
+//   and Nigeria's $1,084 matches the published series exactly.
+// lifeExpectancy: SP.DYN.LE00.IN. All four are 2024 values.
+export const PEERS = [
+  { country: "Nigeria",      population: 232679478, gdp: 252.26, gdpPerCapita: 1084, lifeExpectancy: 54.6 },
+  { country: "Ethiopia",     population: 132059767, gdp: 149.74, gdpPerCapita: 1134, lifeExpectancy: 67.6 },
+  { country: "Egypt",        population: 116538258, gdp: 389.06, gdpPerCapita: 3338, lifeExpectancy: 71.8 },
+  { country: "South Africa", population: 64007187,  gdp: 401.14, gdpPerCapita: 6267, lifeExpectancy: 66.3 },
+  { country: "Kenya",        population: 56432944,  gdp: 120.40, gdpPerCapita: 2133, lifeExpectancy: 63.8 },
+  { country: "Algeria",      population: 46814308,  gdp: 269.32, gdpPerCapita: 5753, lifeExpectancy: 76.5 },
+  { country: "Ghana",        population: 34427414,  gdp: 83.29,  gdpPerCapita: 2419, lifeExpectancy: 65.7 },
+];
+
+export const PEER_SOURCES = "World Bank, World Development Indicators — population SP.POP.TOTL, GDP NY.GDP.MKTP.CD, GDP per capita NY.GDP.PCAP.CD (GDP ÷ population), life expectancy SP.DYN.LE00.IN; all 2024, fetched 27 November 2026.";
 
 // Age structure, 2024 (World Bank WDI: 0–14 41.0%, 65+ 3.0%; 15–64 is the remainder).
 export const AGE_STRUCTURE = [
@@ -351,6 +428,9 @@ export const SOURCES = [
   { name: "National Bureau of Statistics (NBS) — Nigeria Living Standards Survey 2018-19", what: "Poverty headcount rate by state, 2019, in 'Poverty and Inequality in Nigeria 2019'. National rate 40.1%; Sokoto highest at 87.73%, Lagos lowest at 4.50%. Borno was excluded: its sample was not representative of the whole state. Poverty line ₦137,430 per person per year.", covers: "Poverty by state" },
   { name: "National Bureau of Statistics (NBS) — Nigeria Labour Force Survey, Annual Report 2023", what: "Unemployment rate by state, 2023, under the new methodology (ILO guidelines). National rate 5.4%; Abia highest at 18.7%, Nasarawa lowest at 0.5%. Kogi and Osun were not in the published state chart.", covers: "Unemployment by state" },
   { name: "National Bureau of Statistics / Central Bank of Nigeria / Nigerian Communications Commission — Socio-Economic Survey on Nigeria, 2009", what: "Adult literacy rate (age 15+, in any language) by state, 2008, Table 3.39. National rate 66.0%; Lagos highest at 95.0%, Katsina lowest at 29.6%. 'In any language' includes reading and writing in English or a Nigerian language.", covers: "Literacy by state" },
+  { name: "World Bank, World Development Indicators — new series added November 2026", what: "Age dependency ratio (SP.POP.DPND), rural population share (SP.RUR.TOTL.ZS), GDP per capita in PPP terms (NY.GDP.PCAP.PP.CD), access to electricity in rural and urban areas (EG.ELC.ACCS.RU.ZS, EG.ELC.ACCS.UR.ZS) and personal remittances received (BX.TRF.PWKR.CD.DT). Series as published in the WDI API, fetched 27 November 2026. Two series were checked and left out because the World Bank publishes no values for Nigeria in 2015–2024: exports and imports as a share of GDP, and central government debt as a share of GDP.", covers: "Dependency, rural share, PPP income, electricity split, remittances" },
+  { name: "World Bank, World Development Indicators — African peers, 2024", what: "Population, GDP, GDP per capita and life expectancy for Nigeria, Ethiopia, Egypt, South Africa, Kenya, Algeria and Ghana, used on the Rankings page. GDP per capita is GDP divided by population, as the World Bank publishes it; Nigeria's $1,084 matches the published series exactly.", covers: "Rankings page" },
+  { name: "National Bureau of Statistics (NBS) — national poverty line", what: "The national poverty line of ₦137,430 per person per year, set in the Nigeria Living Standards Survey 2018-19. The poverty-line checker on the Tools page inflates it to 2024 naira with the site's own CPI series (about ₦359,000 per person per year) and compares a household's income per person against it.", covers: "Poverty-line checker" },
 ];
 
 export const NAV = [
@@ -360,7 +440,9 @@ export const NAV = [
   { hash: "#/health", label: "Health" },
   { hash: "#/education", label: "Education" },
   { hash: "#/states", label: "States" },
+  { hash: "#/zones", label: "Zones" },
   { hash: "#/compare", label: "Compare" },
+  { hash: "#/rankings", label: "Rankings" },
   { hash: "#/explorer", label: "Data Explorer" },
   { hash: "#/tools", label: "Tools" },
   { hash: "#/sources", label: "Sources" },

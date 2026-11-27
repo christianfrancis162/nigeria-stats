@@ -1,7 +1,7 @@
 // NaijaStats views — one render function per route. Each returns an HTML
 // string; main.js inserts it and wires the controls (data-action attributes).
-import { META, SERIES, FACTS, AGE_STRUCTURE, STATES, SOURCES, NAV } from "./data.js";
-import { lineChart, barChart, donutChart, hbarList, fmtValue, fmtNum } from "./charts.js";
+import { META, SERIES, FACTS, AGE_STRUCTURE, STATES, STATE_STATS, SOURCES, NAV } from "./data.js";
+import { lineChart, barChart, donutChart, hbarList, multiLineChart, fmtValue, fmtNum } from "./charts.js";
 
 function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
@@ -53,8 +53,9 @@ export function overview(ui) {
   </section>
   <section class="card">
     <h2>Do more with the figures</h2>
-    <p class="muted">Two things the tables alone cannot do: see where the people are, and put a naira figure from an earlier year into today's money.</p>
+    <p class="muted">Two things the tables alone cannot do: see where the people are, and put a naira figure from an earlier year into today's money. And two new pages: how Nigeria stands against its African peers, and how its six zones compare.</p>
     <p><a class="btn" href="#/states">Map of all 36 states + FCT →</a> <a class="btn btn-ghost" href="#/tools">Inflation &amp; naira tools →</a></p>
+    <p><a class="btn btn-ghost" href="#/rankings">Nigeria vs its African peers →</a> <a class="btn btn-ghost" href="#/zones">The six zones, compared →</a></p>
   </section>
   ${chartCard("Population, 2015–2024", rangeButtons(ui.range) + lineChart(sliceSeries(SERIES.population, ui.range)), SERIES.population.source)}
   ${chartCard("Real GDP growth, 2015–2024", barChart(SERIES.gdpGrowth), SERIES.gdpGrowth.source, "2020 is the COVID-19 recession year. The World Bank series and the NBS headline differ for 2020–2024 because the NBS rebased GDP in 2024; the chart shows the World Bank series as published.")}
@@ -99,6 +100,8 @@ export function populationPage(ui) {
   </section>
   ${chartCard("Urban population, 2015–2024", lineChart(SERIES.urban, { color: "#c9a227" }), SERIES.urban.source, "About 63% of Nigerians lived in towns and cities in 2024, up from 55.7% in 2015.")}
   ${chartCard("Fertility rate, 2015–2024", lineChart(SERIES.fertility, { color: "#149a6d" }), SERIES.fertility.source, "Fertility has fallen from 5.5 births per woman in 2015 to 4.4 in 2024, still among the highest in the world.")}
+  ${chartCard("Rural population, 2015–2024", lineChart(SERIES.ruralPop, { color: "#2a6f97" }), SERIES.ruralPop.source, "The rural share has fallen every year of the decade, from 44.3% in 2015 to 37.0% in 2024 — about 86 million people still live in rural areas.")}
+  ${chartCard("Age dependency ratio, 2015–2024", lineChart(SERIES.ageDependency, { color: "#b3402a" }), SERIES.ageDependency.source, "In 2024 there were about 79 children and older people for every 100 people of working age, down from 90 in 2015 — the working-age share is growing as fertility falls.")}
   <section class="card">
     <h2>Largest states</h2>
     <p class="muted">2006 census, National Population Commission. Kano and Lagos each hold about 9 million people.</p>
@@ -119,9 +122,11 @@ export function economyPage(ui) {
   ${chartCard(mode === "nominal" ? "GDP, nominal, 2015–2024" : "GDP per capita, 2015–2024", toggle + barChart(gdpSeries), gdpSeries.source, mode === "nominal" ? "The 2023–2024 fall is the naira float of June 2023, not a collapse in output: real GDP grew in both years. The 2024 rebasing also changed the series before 2019." : "GDP per capita fell to $1,084 in 2024 as the naira's devaluation cut the dollar value of output.")}
   ${chartCard("Real GDP growth, 2015–2024", barChart(SERIES.gdpGrowth), SERIES.gdpGrowth.source, "The 2020 bar is the COVID-19 recession. Growth has run between 3% and 4% in every year since.")}
   ${chartCard("GDP (PPP), 2015–2024", lineChart(SERIES.gdpPpp, { color: "#149a6d" }), SERIES.gdpPpp.source, "On a purchasing-power basis the economy is far larger — $2.12 trillion in 2024 — because local prices are much lower than in the United States.")}
+  ${chartCard("GDP per capita (PPP), 2015–2024", lineChart(SERIES.gdpPerCapitaPpp, { color: "#0b6b4a" }), SERIES.gdpPerCapitaPpp.source, "Each Nigerian's share of output, adjusted for what money buys locally: $9,100 in 2024, up from $7,308 in 2015. The nominal figure is far lower — $1,084 — because the naira's market rate understates local buying power.")}
+  ${chartCard("Personal remittances received, 2015–2024", barChart(SERIES.remittances, { color: "#2a6f97" }), SERIES.remittances.source, "Money sent home by Nigerians living abroad: $22.1 billion in 2024 — nearly a tenth of GDP, and more than the government spends on health. It fell to $17.2 billion in 2020, the COVID-19 year, then recovered.")}
   ${chartCard("Inflation, annual average, 2015–2024", lineChart(SERIES.inflation, { color: "#b3402a" }), SERIES.inflation.source, "Inflation climbed every year from 2021 to 2024, reaching 33.2% in 2024, driven by the naira float, fuel subsidy removal (May 2023) and food prices. The CPI was rebased in January 2025; headline inflation printed 24.5% that month on the new base.")}
   ${chartCard("Unemployment (ILO modelled estimate), 2015–2024", lineChart(SERIES.unemploymentIlo, { color: "#c9a227" }), SERIES.unemploymentIlo.source, "This is the ILO modelled series. The NBS's own labour force survey — a different measure, using a new methodology since 2023 — put unemployment at 5.3% in Q1 2024. The two should not be mixed.")}
-  ${chartCard("Access to electricity, 2015–2024", lineChart(SERIES.electricityAccess, { color: "#2a6f97" }), SERIES.electricityAccess.source, "About three in five Nigerians had access to electricity in 2024 — up from about half in 2015, but still far from universal. Access is much lower in rural areas than in cities.")}
+  ${chartCard("Access to electricity — national, urban and rural, 2015–2024", multiLineChart([{ series: SERIES.electricityAccess, color: "#0b6b4a" }, { series: SERIES.elecAccessUrban, color: "#2a6f97" }, { series: SERIES.elecAccessRural, color: "#c9a227" }]), SERIES.electricityAccess.source, "The gap is the story: 85.5% of city dwellers had electricity in 2024, but only 23.5% of rural people. The rural series jumps around year to year — it is survey-based, and the World Bank revises it often — so read its level, not its wiggles.")}
   ${chartCard("Forest area, 2015–2024", lineChart(SERIES.forestArea, { color: "#0b6b4a" }), SERIES.forestArea.source, "Nigeria is losing forest steadily — about 1.3 percentage points of land area over the decade — to farming, logging and fuelwood cutting.")}
   <section class="card">
     <h2>Oil, debt and power</h2>
@@ -189,6 +194,16 @@ function stateRows(ui) {
   return list;
 }
 
+function stateRankingList(key, count, lowerWins) {
+  const have = STATES
+    .map((s) => ({ name: s.name, value: (STATE_STATS[s.name] || {})[key] }))
+    .filter((r) => r.value !== null && r.value !== undefined);
+  have.sort((a, b) => (lowerWins ? a.value - b.value : b.value - a.value));
+  const top = have.slice(0, count);
+  const max = Math.max(...top.map((r) => r.value));
+  return hbarList(top.map((r) => ({ name: r.name, value: r.value, valueText: r.value.toFixed(1) + "%" })), max);
+}
+
 export function statesPage(ui) {
   const rows = stateRows(ui);
   const total = STATES.reduce((a, s) => a + s.pop, 0);
@@ -216,6 +231,28 @@ export function statesPage(ui) {
     <p class="note">These figures are 19 years old. The National Bureau of Statistics publishes projected state populations, but the census remains the official count until a new census is held.</p>
     <p><button type="button" class="btn" data-action="download-states-csv">Download the states table (CSV)</button> <a class="btn btn-ghost" href="#/compare">Compare two states →</a></p>
     <p class="muted">The CSV holds all 37 areas with census population, share of Nigeria, poverty rate (2019), unemployment rate (2023) and adult literacy (2008). A figure that was not published for a state is left blank.</p>
+  </section>
+  <section class="card">
+    <h2>State rankings</h2>
+    <p class="muted">The best and worst five states on each state-level indicator. A state with no published figure is left out, never ranked on a number it does not have.</p>
+    <div class="rank-lists">
+      <div>
+        <h3>Lowest poverty (2019)</h3>
+        ${stateRankingList("poverty", 5, true)}
+        <p class="source">NBS Living Standards Survey 2018-19. Borno has no figure.</p>
+      </div>
+      <div>
+        <h3>Highest adult literacy (2008)</h3>
+        ${stateRankingList("literacy", 5, false)}
+        <p class="source">NBS/CBN/NCC Socio-Economic Survey 2009, in any language.</p>
+      </div>
+      <div>
+        <h3>Lowest unemployment (2023)</h3>
+        ${stateRankingList("unemployment", 5, true)}
+        <p class="source">NBS Labour Force Survey 2023. Kogi and Osun have no figure.</p>
+      </div>
+    </div>
+    <p><a class="btn btn-ghost" href="#/zones">See the six zones, compared →</a></p>
   </section>`;
 }
 
@@ -257,6 +294,18 @@ export function toolsPage() {
   <section class="card">
     <h2>Why these tools</h2>
     <p>The inflation calculator uses the same CPI series as the <a href="#/economy">Economy</a> page chart (NBS Consumer Price Index / World Bank, annual average inflation 2015–2024), so its answers agree with the charts. The converter uses the CBN's published official rate, dated on the page, rather than a rate with no date. Both show their working and their source with every answer.</p>
+  </section>
+  <section class="card">
+    <h2>Poverty-line checker</h2>
+    <p class="muted">Is your household above or below the national poverty line? The NBS line is ₦137,430 per person per year, set in 2019. The checker brings it up to 2024 naira with the inflation series above, then compares your household's monthly income, per person, against it.</p>
+    <div class="tool-form">
+      <label>Household income, per month <input id="pov-income" type="number" min="1" step="any" value="200000" inputmode="decimal" aria-label="Household monthly income in naira"> <span class="muted">naira</span></label>
+      <label>People in the household
+        <input id="pov-size" type="number" min="1" step="1" value="5" inputmode="numeric" aria-label="Number of people in the household">
+      </label>
+    </div>
+    <div id="pov-result" class="tool-result" aria-live="polite"></div>
+    <p class="muted">The line is a national average: the cost of living differs by state and between town and village, so treat the answer as a guide, not a verdict on one household. The official poverty rate — 40.1% of Nigerians below the line in 2018/19 — is on the <a href="#/economy">Economy</a> page.</p>
   </section>`;
 }
 
@@ -286,6 +335,18 @@ export async function enhance(path, ui) {
       const { renderExplorer } = await import("./explorer.js");
       renderExplorer(box);
     }
+  } else if (path === "/rankings") {
+    const box = document.getElementById("rankings-app");
+    if (box) {
+      const { renderRankings } = await import("./rankings.js");
+      renderRankings(box);
+    }
+  } else if (path === "/zones") {
+    const box = document.getElementById("zones-app");
+    if (box) {
+      const { renderZones } = await import("./zones.js");
+      renderZones(box);
+    }
   }
 }
 
@@ -307,6 +368,18 @@ export function comparePage() {
     </ul>
     <p><a class="btn btn-ghost" href="#/states">All 36 states + FCT →</a> <a class="btn btn-ghost" href="#/explorer">Every indicator in the data →</a></p>
   </section>`;
+}
+
+export function rankingsPage() {
+  return `
+  <section class="page-head"><h1>Nigeria in the world</h1><p class="lede">Nigeria against six African peers — Ethiopia, Egypt, South Africa, Kenya, Algeria and Ghana — on population, GDP, income per person and life expectancy, all for 2024. Every rank on this page is computed from the figures in the table.</p></section>
+  <div id="rankings-app"><p class="muted">Loading the comparison…</p></div>`;
+}
+
+export function zonesPage() {
+  return `
+  <section class="page-head"><h1>The six zones</h1><p class="lede">Nigeria's six geopolitical zones, each built from its states' own figures — census populations added up, and the state poverty, unemployment and literacy rates averaged. No official zone-level series exists, so the page says exactly how each zone figure was made.</p></section>
+  <div id="zones-app"><p class="muted">Loading the zones…</p></div>`;
 }
 
 export function explorerPage() {
@@ -350,7 +423,9 @@ export const ROUTES = {
   "/health": healthPage,
   "/education": educationPage,
   "/states": statesPage,
+  "/zones": zonesPage,
   "/compare": comparePage,
+  "/rankings": rankingsPage,
   "/explorer": explorerPage,
   "/tools": toolsPage,
   "/sources": sourcesPage,

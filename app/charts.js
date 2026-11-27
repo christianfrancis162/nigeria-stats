@@ -12,6 +12,8 @@ export function fmtValue(n, unit) {
   if (unit === "people") return fmtNum(n);
   if (unit === "US$ billion" || unit === "US$ billion (PPP)") return "$" + n.toFixed(1) + "bn";
   if (unit === "US$") return "$" + Math.round(n).toLocaleString("en-US");
+  if (unit === "US$ (PPP)") return "$" + Math.round(n).toLocaleString("en-US");
+  if (unit === "dependants per 100 working-age people") return (Math.round(n * 10) / 10) + " /100";
   if (unit === "% per year" || unit === "% of population" || unit === "%" || unit === "% of labour force" || unit === "% of GDP" || unit === "% of land area")
     return (Math.round(n * 10) / 10) + "%";
   if (unit === "per 100 people") return (Math.round(n * 10) / 10) + " /100";
@@ -100,6 +102,52 @@ export function barChart(series, opts) {
     s += `<text x="${(x(i) + bw / 2).toFixed(1)}" y="${(v < 0 ? y(v) + 16 : top - 6).toFixed(1)}" class="vlabel" text-anchor="middle">${esc(f(v))}</text>`;
     s += `<text x="${(x(i) + bw / 2).toFixed(1)}" y="${H - 10}" class="tick" text-anchor="middle">${series.years[i]}</text>`;
   });
+  s += "</svg>";
+  return s;
+}
+
+// A line chart with several series on the same axes, each in its own
+// colour, with a legend naming them. seriesList = [{ series, color }].
+// All series share the same years. Used for the electricity-access split
+// (national, urban, rural) on the Economy page.
+export function multiLineChart(seriesList, opts) {
+  const o = Object.assign({ height: 260 }, opts || {});
+  const W = 720, H = o.height, padL = 64, padR = 16, padT = 18, padB = 52;
+  const years = seriesList[0].series.years;
+  const all = seriesList.flatMap((e) => e.series.values);
+  let min = Math.min.apply(null, all), max = Math.max.apply(null, all);
+  const pad = (max - min) * 0.12 || 1;
+  min -= pad; max += pad;
+  const t = niceTicks(min, max, 5);
+  const x = (i) => padL + (i * (W - padL - padR)) / (years.length - 1);
+  const y = (v) => padT + ((t.hi - v) / (t.hi - t.lo)) * (H - padT - padB);
+  const f = (v, unit) => fmtValue(v, unit);
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Multiple series line chart" class="chart-svg">`;
+  t.ticks.forEach((tv) => {
+    s += `<line x1="${padL}" y1="${y(tv)}" x2="${W - padR}" y2="${y(tv)}" class="grid"/>`;
+    s += `<text x="${padL - 8}" y="${y(tv) + 4}" class="tick" text-anchor="end">${esc(f(tv, seriesList[0].series.unit))}</text>`;
+  });
+  for (const entry of seriesList) {
+    const vals = entry.series.values;
+    const pts = vals.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+    s += `<polyline points="${pts}" class="line" stroke="${entry.color}"/>`;
+    vals.forEach((v, i) => {
+      s += `<circle cx="${x(i)}" cy="${y(v)}" r="3" class="dot" fill="${entry.color}"/>`;
+    });
+  }
+  // The legend below the chart names each series in its colour; the
+  // y-axis gives the values, so no end labels are drawn on the lines.
+  years.forEach((yr, i) => {
+    if (i % 2 === 0 || i === years.length - 1)
+      s += `<text x="${x(i)}" y="${H - 28}" class="tick" text-anchor="middle">${yr}</text>`;
+  });
+  const legendY = H - 8;
+  let lx = padL;
+  for (const entry of seriesList) {
+    s += `<rect x="${lx}" y="${legendY - 9}" width="12" height="12" rx="2" fill="${entry.color}"/>`;
+    s += `<text x="${lx + 16}" y="${legendY + 2}" class="tick">${esc(entry.series.label)}</text>`;
+    lx += 16 + entry.series.label.length * 6.8 + 22;
+  }
   s += "</svg>";
   return s;
 }

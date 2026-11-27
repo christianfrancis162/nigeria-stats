@@ -14,11 +14,13 @@ function esc(s) {
 // groups by these, so a visitor can narrow to one subject.
 const SERIES_CATEGORY = {
   population: "Population", popGrowth: "Population", urban: "Population", fertility: "Population",
+  ageDependency: "Population", ruralPop: "Population",
   gdpNominal: "Economy", gdpPpp: "Economy", gdpGrowth: "Economy", gdpPerCapita: "Economy",
-  inflation: "Economy", unemploymentIlo: "Economy",
+  gdpPerCapitaPpp: "Economy", inflation: "Economy", unemploymentIlo: "Economy", remittances: "Economy",
   lifeExpectancy: "Health", under5Mortality: "Health", healthSpend: "Health", cleanCooking: "Health",
   literacy: "Education", internet: "Education",
   electricity: "Energy & connectivity", electricityAccess: "Energy & connectivity", mobileSubs: "Energy & connectivity",
+  elecAccessRural: "Energy & connectivity", elecAccessUrban: "Energy & connectivity",
 };
 
 const CATEGORIES = ["Population", "Economy", "Health", "Education", "Energy & connectivity"];
