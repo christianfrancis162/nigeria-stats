@@ -1,14 +1,3 @@
-// NaijaStats Zones page: Nigeria's six geopolitical zones, built from the
-// site's own state figures. Loaded only when the Zones page is shown
-// (dynamic import from views.js), so it costs the first load nothing.
-// Zone populations are the sums of their states' 2006 census figures.
-// Poverty, unemployment and literacy for a zone are the simple mean of
-// the published figures of its states — the page says so plainly, because
-// no official zone-level series exists and a population-weighted mean
-// would pretend to a precision the sources do not support. A state with
-// no published figure is left out of that zone's mean, never counted
-// as zero: Borno has no poverty figure, Kogi and Osun have no
-// unemployment figure.
 import { STATES, STATE_STATS } from "./data.js";
 import { hbarList } from "./charts.js";
 import { rowsToCsv, downloadCsv } from "./csv.js";
@@ -23,9 +12,6 @@ function fmtPop(n) {
 
 const ZONES = ["North West", "North East", "North Central", "South West", "South South", "South East"];
 
-// One zone's figures, computed from STATES and STATE_STATS. meanOf takes
-// the states that have a figure for the indicator and averages them; it
-// returns null (shown as "—") when no state in the zone has one.
 function zoneStats(zone) {
   const states = STATES.filter((s) => s.zone === zone);
   const totalPop = states.reduce((a, s) => a + s.pop, 0);
@@ -56,8 +42,6 @@ function fmtMean(v, n, total, digits) {
   return v.toFixed(digits) + "%" + (n < total ? ` (${n} of ${total} states)` : "");
 }
 
-// The zone that leads on one measure, and the value it leads with.
-// lowerWins: true for poverty and unemployment (a lower rate is better).
 function leader(zones, key, lowerWins) {
   const have = zones.filter((z) => z[key] !== null);
   if (!have.length) return null;
@@ -79,8 +63,6 @@ function zoneCard(z, totalPop, maxPop) {
   </article>`;
 }
 
-// Renders the Zones page into its container and wires the download.
-// Called once per render by views.js.
 export function renderZones(container) {
   const zones = ZONES.map(zoneStats);
   const totalPop = STATES.reduce((a, s) => a + s.pop, 0);

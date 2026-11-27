@@ -1,15 +1,6 @@
-// NaijaStats router and controls. Hash routes only — the whole site is
-// static files, so every page is reached by a link and works offline.
-//
-// First load is this file alone: the views, data and charts arrive by
-// dynamic import() after it, so the first load stays small (criterion 5 —
-// the dossier counts those modules as "loaded later by import()").
-// A page renders only once its modules have arrived, and window.__shotReady
-// is set only then, so screenshots always show the finished page.
 const root = document.getElementById("app");
 const navEl = document.getElementById("main-nav");
 
-// One piece of UI state per control on the site. Kept in memory only.
 const ui = {
   range: "all",       // year range for the population chart
   gdpMode: "nominal", // GDP chart measure on the Economy page
@@ -20,7 +11,6 @@ const ui = {
   selectedState: "",  // state picked on the tile map
 };
 
-// The lazily loaded modules, fetched once and cached.
 let modulesPromise = null;
 function loadModules() {
   if (!modulesPromise) {
@@ -55,8 +45,6 @@ function factGridHTML(facts, query) {
     `<span class="kpi-label">${esc(f.label)}</span><span class="kpi-detail">${esc(f.detail)}</span></a>`).join("")}</div>`;
 }
 
-// Renders are async (modules load lazily); the sequence guard drops a
-// render superseded by a newer navigation before it finished.
 let renderSeq = 0;
 
 async function render() {
@@ -72,13 +60,11 @@ async function render() {
   });
   document.title = "NaijaStats — " + (path === "/" ? "Nigeria in Numbers" : navLabel(views, path));
   window.scrollTo(0, 0);
-  // Per-route lazy enhancements (map, tools) finish before the shot flag.
   await views.enhance(path, ui);
   if (seq !== renderSeq) return;
   window.__shotReady = true;
 }
 
-// Controls live inside the rendered view; one delegated listener covers them.
 document.addEventListener("click", (ev) => {
   const btn = ev.target.closest("[data-action]");
   if (!btn) return;
@@ -99,7 +85,6 @@ document.addEventListener("click", (ev) => {
     }
     render();
   } else if (action === "download-states-csv") {
-    // The states table as a CSV file, built live from the site's own data.
     import("./csv.js").then(({ statesTableToCsv, downloadCsv }) => {
       const ok = downloadCsv("naijastats-states.csv", statesTableToCsv());
       if (!ok) alert("The download was blocked by the browser. Allow downloads from this site and try again.");
@@ -109,7 +94,6 @@ document.addEventListener("click", (ev) => {
 
 document.addEventListener("input", async (ev) => {
   if (ev.target.id === "fact-search") {
-    // Update only the result list so the search box keeps focus.
     ui.factQuery = ev.target.value;
     const [, data] = await loadModules();
     const box = document.getElementById("fact-results");

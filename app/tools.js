@@ -1,8 +1,3 @@
-// NaijaStats tools: an inflation calculator and a naira converter.
-// Loaded only when the Tools page is shown (dynamic import from views.js),
-// so they cost the first load nothing. Both tools compute live from the
-// site's own sourced figures — the CPI inflation series and the CBN's
-// official exchange rate — and show their working, not just an answer.
 import { SERIES, FX_RATE, POVERTY_LINE } from "./data.js";
 
 function fmtNGN(n) {
@@ -15,9 +10,6 @@ function fmtUSD(n) {
     : Math.round(n).toLocaleString("en-US"));
 }
 
-// Cumulative price factor between year Y and 2024: each year's annual
-// average inflation compounds on the last. Rates are the NBS / World Bank
-// CPI series already on this site (SERIES.inflation).
 function cpiFactor(fromYear) {
   const s = SERIES.inflation;
   let factor = 1;
@@ -97,13 +89,6 @@ function wireFx() {
   calc();
 }
 
-// Wires the poverty-line checker on the Tools page. The NBS national
-// poverty line is ₦137,430 per person per year, set in 2019; the checker
-// inflates it to 2024 naira with the site's own CPI series (the same
-// cpiFactor the inflation calculator uses) and compares a household's
-// monthly income, per person, against it. The line is a national average:
-// the cost of living differs by state and between town and village, so
-// the answer is a guide, not a verdict on one household.
 function wirePoverty() {
   const incomeEl = document.getElementById("pov-income");
   const sizeEl = document.getElementById("pov-size");
@@ -135,7 +120,6 @@ function wirePoverty() {
   calc();
 }
 
-// Wires both tools on the Tools page. Called once per render by views.js.
 export function mountTools() {
   wireInflation();
   wireFx();

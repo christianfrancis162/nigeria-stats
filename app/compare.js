@@ -1,10 +1,3 @@
-// NaijaStats Compare States tool. Loaded only when the Compare page is
-// shown (dynamic import from views.js), so it costs the first load
-// nothing. Pick any two states and see them side by side on the
-// state-level indicators this site holds, each with its source and year.
-// "Leads" means the better figure for that indicator: more people, or a
-// higher literacy rate, is more; a lower poverty or unemployment rate is
-// better. A missing figure is shown as a dash, never invented.
 import { STATES, STATE_STATS } from "./data.js";
 import { rowsToCsv, downloadCsv } from "./csv.js";
 
@@ -16,10 +9,6 @@ function fmtPop(n) {
   return n.toLocaleString("en-US");
 }
 
-// The indicators the comparison covers. lowerWins: true when the smaller
-// number is the better one (poverty, unemployment); false when bigger is
-// better (population, literacy, share). value(state) reads the figure;
-// missing is null, never zero.
 const INDICATORS = [
   {
     key: "population",
@@ -83,9 +72,6 @@ function stateOptions(selected) {
   return opts.join("");
 }
 
-// One indicator's row: the two values with bars scaled to the larger one,
-// and a badge naming which state leads on it (or a dash when the figures
-// tie or one is missing).
 function indicatorRow(ind, a, b, total) {
   const va = ind.value(a, total);
   const vb = ind.value(b, total);
@@ -135,9 +121,6 @@ function draw(container, ui) {
   if (dl) dl.disabled = false;
 }
 
-// Renders the Compare page into its container and wires the controls.
-// Called once per render by views.js; the picks live in ui so they survive
-// a re-render of the page.
 export function renderCompare(container, ui) {
   if (ui.compareA === undefined) ui.compareA = "Lagos";
   if (ui.compareB === undefined) ui.compareB = "Kano";

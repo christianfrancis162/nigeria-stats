@@ -1,5 +1,3 @@
-// NaijaStats views — one render function per route. Each returns an HTML
-// string; main.js inserts it and wires the controls (data-action attributes).
 import { META, SERIES, FACTS, AGE_STRUCTURE, STATES, STATE_STATS, SOURCES, NAV } from "./data.js";
 import { lineChart, barChart, donutChart, hbarList, multiLineChart, fmtValue, fmtNum } from "./charts.js";
 
@@ -53,9 +51,10 @@ export function overview(ui) {
   </section>
   <section class="card">
     <h2>Do more with the figures</h2>
-    <p class="muted">Two things the tables alone cannot do: see where the people are, and put a naira figure from an earlier year into today's money. And two new pages: how Nigeria stands against its African peers, and how its six zones compare.</p>
+    <p class="muted">Two things the tables alone cannot do: see where the people are, and put a naira figure from an earlier year into today's money. And four new pages: how Nigeria stands against its African peers and against the world, the year 2024 in ten numbers, and what the minimum wage was really worth.</p>
     <p><a class="btn" href="#/states">Map of all 36 states + FCT →</a> <a class="btn btn-ghost" href="#/tools">Inflation &amp; naira tools →</a></p>
     <p><a class="btn btn-ghost" href="#/rankings">Nigeria vs its African peers →</a> <a class="btn btn-ghost" href="#/zones">The six zones, compared →</a></p>
+    <p><a class="btn btn-ghost" href="#/world">Nigeria in the world →</a> <a class="btn btn-ghost" href="#/year">2024 in figures →</a> <a class="btn btn-ghost" href="#/wage">Wage checker →</a></p>
   </section>
   ${chartCard("Population, 2015–2024", rangeButtons(ui.range) + lineChart(sliceSeries(SERIES.population, ui.range)), SERIES.population.source)}
   ${chartCard("Real GDP growth, 2015–2024", barChart(SERIES.gdpGrowth), SERIES.gdpGrowth.source, "2020 is the COVID-19 recession year. The World Bank series and the NBS headline differ for 2020–2024 because the NBS rebased GDP in 2024; the chart shows the World Bank series as published.")}
@@ -309,10 +308,6 @@ export function toolsPage() {
   </section>`;
 }
 
-// Per-route enhancements that arrive by dynamic import() after the first
-// load, so the first load stays small: the map on the States page and the
-// tools on the Tools page. Called by main.js after each render; the page is
-// only marked ready once the enhancement for its route has finished.
 export async function enhance(path, ui) {
   if (path === "/states") {
     const box = document.getElementById("nigeria-map");
@@ -341,6 +336,24 @@ export async function enhance(path, ui) {
       const { renderRankings } = await import("./rankings.js");
       renderRankings(box);
     }
+  } else if (path === "/world") {
+    const box = document.getElementById("world-app");
+    if (box) {
+      const { renderWorld } = await import("./world.js");
+      renderWorld(box);
+    }
+  } else if (path === "/year") {
+    const box = document.getElementById("year-app");
+    if (box) {
+      const { renderYear } = await import("./year.js");
+      renderYear(box);
+    }
+  } else if (path === "/wage") {
+    const box = document.getElementById("wage-app");
+    if (box) {
+      const { renderWage } = await import("./wage.js");
+      renderWage(box);
+    }
   } else if (path === "/zones") {
     const box = document.getElementById("zones-app");
     if (box) {
@@ -368,6 +381,24 @@ export function comparePage() {
     </ul>
     <p><a class="btn btn-ghost" href="#/states">All 36 states + FCT →</a> <a class="btn btn-ghost" href="#/explorer">Every indicator in the data →</a></p>
   </section>`;
+}
+
+export function worldPage() {
+  return `
+  <section class="page-head"><h1>Nigeria in the World</h1><p class="lede">Nigeria against the world and against Sub-Saharan Africa on ten measures, all for 2024. Every ratio on this page is computed from the figures in the table.</p></section>
+  <div id="world-app"><p class="muted">Loading the comparison…</p></div>`;
+}
+
+export function yearPage() {
+  return `
+  <section class="page-head"><h1>2024 in Figures</h1><p class="lede">The year in ten numbers: the naira float rewrote the dollar figures, inflation hit a decade high, the minimum wage more than doubled — and real growth ran at its fastest since 2022. Every number is a verified 2024 figure, with its source.</p></section>
+  <div id="year-app"><p class="muted">Loading the year in review…</p></div>`;
+}
+
+export function wagePage() {
+  return `
+  <section class="page-head"><h1>Wage Checker</h1><p class="lede">The national minimum wage since 1981, and what each rate was really worth. The calculator converts any amount from 2015 to 2024 with the site's own inflation series — so you can see what the old wages would buy today.</p></section>
+  <div id="wage-app"><p class="muted">Loading the wage checker…</p></div>`;
 }
 
 export function rankingsPage() {
@@ -426,6 +457,9 @@ export const ROUTES = {
   "/zones": zonesPage,
   "/compare": comparePage,
   "/rankings": rankingsPage,
+  "/world": worldPage,
+  "/year": yearPage,
+  "/wage": wagePage,
   "/explorer": explorerPage,
   "/tools": toolsPage,
   "/sources": sourcesPage,

@@ -1,8 +1,3 @@
-// NaijaStats tile map of Nigeria. Loaded only when the States page is
-// shown (dynamic import from views.js), so it costs the first load nothing.
-// Each state is one square, placed in the column and row where it sits in
-// the country and coloured by its geopolitical zone. Clicking (or tapping)
-// a square shows that state's census figures and highlights its table row.
 import { STATES, STATE_TILES } from "./data.js";
 
 const ZONE_COLORS = {

@@ -1,5 +1,3 @@
-// NaijaStats chart builders. Every chart is plain inline SVG drawn from the
-// site's own data — no chart library, no network, nothing to load.
 
 export function fmtNum(n) {
   if (n >= 1e9) return (n / 1e9).toFixed(1).replace(/\.0$/, "") + "bn";
@@ -42,7 +40,6 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-// A line chart. series = { years, values }. Options: { height, color, format }.
 export function lineChart(series, opts) {
   const o = Object.assign({ height: 260, color: "#0b6b4a", format: null }, opts || {});
   const W = 720, H = o.height, padL = 64, padR = 16, padT = 18, padB = 34;
@@ -75,7 +72,6 @@ export function lineChart(series, opts) {
   return s;
 }
 
-// A vertical bar chart. series = { years, values }.
 export function barChart(series, opts) {
   const o = Object.assign({ height: 260, color: "#0b6b4a", negColor: "#b3402a" }, opts || {});
   const W = 720, H = o.height, padL = 64, padR = 16, padT = 18, padB = 34;
@@ -106,10 +102,6 @@ export function barChart(series, opts) {
   return s;
 }
 
-// A line chart with several series on the same axes, each in its own
-// colour, with a legend naming them. seriesList = [{ series, color }].
-// All series share the same years. Used for the electricity-access split
-// (national, urban, rural) on the Economy page.
 export function multiLineChart(seriesList, opts) {
   const o = Object.assign({ height: 260 }, opts || {});
   const W = 720, H = o.height, padL = 64, padR = 16, padT = 18, padB = 52;
@@ -135,8 +127,6 @@ export function multiLineChart(seriesList, opts) {
       s += `<circle cx="${x(i)}" cy="${y(v)}" r="3" class="dot" fill="${entry.color}"/>`;
     });
   }
-  // The legend below the chart names each series in its colour; the
-  // y-axis gives the values, so no end labels are drawn on the lines.
   years.forEach((yr, i) => {
     if (i % 2 === 0 || i === years.length - 1)
       s += `<text x="${x(i)}" y="${H - 28}" class="tick" text-anchor="middle">${yr}</text>`;
@@ -152,7 +142,6 @@ export function multiLineChart(seriesList, opts) {
   return s;
 }
 
-// A donut chart for a small set of labelled shares that add to ~100.
 export function donutChart(parts, opts) {
   const o = Object.assign({ size: 240 }, opts || {});
   const cx = o.size / 2, cy = o.size / 2, r = o.size / 2 - 14, ir = r * 0.58;
@@ -174,7 +163,6 @@ export function donutChart(parts, opts) {
   return `<svg viewBox="0 0 ${o.size} ${o.size}" role="img" aria-label="Age structure donut chart" class="donut-svg">${s}</svg>`;
 }
 
-// A horizontal bar list (for top states): name, value, share bar.
 export function hbarList(items, maxValue) {
   return items.map((it) => {
     const pct = (it.value / maxValue) * 100;

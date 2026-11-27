@@ -1,10 +1,3 @@
-// NaijaStats Rankings page: Nigeria against six African peers.
-// Loaded only when the Rankings page is shown (dynamic import from
-// views.js), so it costs the first load nothing. Every figure comes from
-// PEERS in data.js — World Bank, World Development Indicators, 2024 —
-// and every rank on the page is computed from those figures in code,
-// never typed in by hand. Nigeria is highlighted in every chart and
-// table so a visitor can see at a glance where it stands.
 import { PEERS, PEER_SOURCES } from "./data.js";
 import { rowsToCsv, downloadCsv } from "./csv.js";
 
@@ -24,9 +17,6 @@ function fmtPc(n) {
   return "$" + n.toLocaleString("en-US");
 }
 
-// The four indicators the page compares. higherWins is true for all of
-// them: more people, a bigger economy, more income per person and a
-// longer life are all "more". value reads the figure off a PEERS row.
 const INDICATORS = [
   {
     key: "population",
@@ -62,7 +52,6 @@ const INDICATORS = [
   },
 ];
 
-// Nigeria's rank (1 = best) on one indicator, counting ties as shared.
 function nigeriaRank(ind) {
   const ng = PEERS.find((p) => p.country === "Nigeria");
   const mine = ind.value(ng);
@@ -73,8 +62,6 @@ function rankWord(n) {
   return n === 1 ? "1st" : n === 2 ? "2nd" : n === 3 ? "3rd" : n + "th";
 }
 
-// One indicator's bar chart: all seven countries, longest bar first,
-// Nigeria's row in green with its rank on it.
 function barsFor(ind) {
   const sorted = [...PEERS].sort((a, b) => ind.value(b) - ind.value(a));
   const max = ind.value(sorted[0]);
@@ -119,9 +106,6 @@ function summaryCards() {
   }).join("");
 }
 
-// Renders the Rankings page into its container and wires the controls.
-// Called once per render by views.js. The picked indicator lives in this
-// module; only the chart is redrawn when it changes.
 export function renderRankings(container) {
   let picked = "population";
 

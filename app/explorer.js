@@ -1,8 +1,3 @@
-// NaijaStats Data Explorer. Loaded only when the Explorer page is shown
-// (dynamic import from views.js), so it costs the first load nothing.
-// Every indicator in the dataset as one searchable, filterable, sortable
-// table — one row per indicator per year, each with its source and year —
-// plus a download that turns exactly what is on screen into a CSV file.
 import { SERIES, FACTS } from "./data.js";
 import { explorerRowsToCsv, downloadCsv } from "./csv.js";
 
@@ -10,8 +5,6 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-// Which section of the site each national series belongs to. The explorer
-// groups by these, so a visitor can narrow to one subject.
 const SERIES_CATEGORY = {
   population: "Population", popGrowth: "Population", urban: "Population", fertility: "Population",
   ageDependency: "Population", ruralPop: "Population",
@@ -25,9 +18,6 @@ const SERIES_CATEGORY = {
 
 const CATEGORIES = ["Population", "Economy", "Health", "Education", "Energy & connectivity"];
 
-// The whole dataset as flat rows. Series rows carry a numeric value for
-// sorting; headline figures carry their printed value and a year parsed
-// from their detail line ("2024 · World Bank…" or "Q1 2024 · NBS…").
 function buildRows() {
   const rows = [];
   for (const key of Object.keys(SERIES)) {
@@ -92,10 +82,6 @@ function rowsHtml(list) {
   </tr>`).join("");
 }
 
-// Renders the Explorer page into its container and wires the controls.
-// Called once per render by views.js. Filter state lives in this module;
-// only the results table is redrawn on each keystroke, so the search box
-// keeps focus while results update.
 export function renderExplorer(container) {
   const allRows = buildRows();
   const years = [...new Set(allRows.map((r) => r.year).filter((y) => y !== ""))].sort();

@@ -1,9 +1,3 @@
-// NaijaStats — Nigeria in Numbers.
-// Every figure below was taken from a named public source in November 2026.
-// Figures are shown with their source and year wherever they appear on the site.
-// World Bank figures come from the World Development Indicators (WDI) API,
-// fetched 26 November 2026. NBS = National Bureau of Statistics (Nigeria).
-// NPC = National Population Commission. DMO = Debt Management Office.
 
 export const META = {
   country: "Nigeria",
@@ -14,19 +8,12 @@ export const META = {
   note: "Latest full-year figures are for 2024 unless a figure names another year.",
 };
 
-// The naira–dollar rate the currency converter uses: the Central Bank of
-// Nigeria's official (NFEM) close of ₦1,397 per US$1 on 25 November 2026
-// (Tribune / Nairametrics reports of the CBN's published rate). The rate
-// moves every trading day, so the converter labels its answers estimates.
 export const FX_RATE = {
   ngnPerUsd: 1397,
   asOf: "25 November 2026",
   source: "Central Bank of Nigeria, Nigerian Foreign Exchange Market (NFEM) official close, 25 November 2026",
 };
 
-// Tile-map positions for the States page: each square is one state, placed
-// in the column and row where it sits in the country (1 = west / north).
-// Names must match STATES exactly; zones and populations come from there.
 export const STATE_TILES = [
   { name: "Sokoto", col: 1, row: 1 },
   { name: "Katsina", col: 3, row: 1 },
@@ -67,7 +54,6 @@ export const STATE_TILES = [
   { name: "Rivers", col: 7, row: 8 },
 ];
 
-// Year series. Each series carries its unit, its source and the years it covers.
 export const SERIES = {
   population: {
     label: "Population",
@@ -251,9 +237,36 @@ export const SERIES = {
     years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
     values: [20.63, 19.70, 22.04, 24.31, 23.81, 17.21, 19.48, 20.13, 19.55, 22.13],
   },
+  agriculture: {
+    label: "Agriculture, forestry and fishing, value added",
+    unit: "% of GDP",
+    source: "World Bank, World Development Indicators (NV.AGR.TOTL.ZS), fetched 27 November 2026",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [20.63, 20.98, 20.85, 21.2, 25.73, 28.35, 29.39, 28.55, 27.72, 25.87],
+  },
+  services: {
+    label: "Services, value added",
+    unit: "% of GDP",
+    source: "World Bank, World Development Indicators (NV.SRV.TOTL.ZS), fetched 27 November 2026",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [58.12, 59.79, 55.8, 52.02, 52.9, 52.39, 51.31, 51.17, 51.71, 53.73],
+  },
+  industry: {
+    label: "Industry (including construction), value added",
+    unit: "% of GDP",
+    source: "World Bank, World Development Indicators (NV.IND.TOTL.ZS), fetched 27 November 2026",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [20.16, 18.17, 22.32, 25.73, 21.0, 18.36, 18.25, 19.17, 19.13, 18.2],
+  },
+  oilRents: {
+    label: "Oil rents",
+    unit: "% of GDP",
+    source: "World Bank, World Development Indicators (NY.GDP.PETR.RT.ZS), fetched 27 November 2026. No values published for 2022–2024, so the series ends in 2021.",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021],
+    values: [2.78, 2.68, 5.47, 7.69, 6.51, 3.31, 6.25],
+  },
 };
 
-// Single headline facts, each with its value, its year and its source.
 export const FACTS = [
   { id: "pop", label: "Population", value: "232.7 million", detail: "2024 · World Bank / UN World Population Prospects 2024", section: "population" },
   { id: "gdp", label: "GDP (nominal)", value: "$252.3 billion", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
@@ -281,25 +294,16 @@ export const FACTS = [
   { id: "remit", label: "Remittances received", value: "$22.1 billion", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
   { id: "elec-urban", label: "Electricity access, urban", value: "85.5%", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
   { id: "elec-rural", label: "Electricity access, rural", value: "23.5%", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
+  { id: "agri", label: "Farming's share of GDP", value: "25.9%", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
+  { id: "wage", label: "Minimum wage", value: "₦70,000 a month", detail: "From 29 July 2024 · National Minimum Wage (Amendment) Act 2024", section: "wage" },
 ];
 
-// The national poverty line, for the poverty-line checker on the Tools page:
-// ₦137,430 per person per year, set by the NBS in the Nigeria Living
-// Standards Survey 2018-19 ("Poverty and Inequality in Nigeria 2019").
-// The checker inflates it to 2024 naira with the site's own CPI series.
 export const POVERTY_LINE = {
   perPersonPerYear: 137430,
   year: 2019,
   source: "National Bureau of Statistics, Nigeria Living Standards Survey 2018-19",
 };
 
-// Nigeria against six African peers, 2024 — every figure from the World
-// Bank, World Development Indicators, fetched 27 November 2026.
-// population: SP.POP.TOTL. gdp: NY.GDP.MKTP.CD, in US$ billion.
-// gdpPerCapita: the WDI series NY.GDP.PCAP.CD, which is GDP divided by
-//   population — the values below are that division, rounded to the dollar,
-//   and Nigeria's $1,084 matches the published series exactly.
-// lifeExpectancy: SP.DYN.LE00.IN. All four are 2024 values.
 export const PEERS = [
   { country: "Nigeria",      population: 232679478, gdp: 252.26, gdpPerCapita: 1084, lifeExpectancy: 54.6 },
   { country: "Ethiopia",     population: 132059767, gdp: 149.74, gdpPerCapita: 1134, lifeExpectancy: 67.6 },
@@ -312,15 +316,12 @@ export const PEERS = [
 
 export const PEER_SOURCES = "World Bank, World Development Indicators — population SP.POP.TOTL, GDP NY.GDP.MKTP.CD, GDP per capita NY.GDP.PCAP.CD (GDP ÷ population), life expectancy SP.DYN.LE00.IN; all 2024, fetched 27 November 2026.";
 
-// Age structure, 2024 (World Bank WDI: 0–14 41.0%, 65+ 3.0%; 15–64 is the remainder).
 export const AGE_STRUCTURE = [
   { label: "Aged 0–14", value: 41.0, color: "#0b6b4a" },
   { label: "Aged 15–64", value: 55.9, color: "#149a6d" },
   { label: "Aged 65+", value: 3.0, color: "#c9a227" },
 ];
 
-// States and the FCT, 2006 census final results (National Population Commission,
-// Federal Government Gazette, 2 February 2009). Total 140,431,790.
 export const STATES = [
   { name: "Kano", pop: 9401288, zone: "North West" },
   { name: "Lagos", pop: 9113605, zone: "South West" },
@@ -361,20 +362,6 @@ export const STATES = [
   { name: "FCT Abuja", pop: 1406239, zone: "North Central" },
 ];
 
-// State-level indicators for the Compare page, each with its source and year.
-// poverty: poverty headcount rate, % of population, NBS Nigeria Living
-//   Standards Survey 2018-19 ("Poverty and Inequality in Nigeria 2019").
-//   Borno is null: the NBS excluded it — its sample was not representative
-//   of the whole state because parts could not be reached.
-// unemployment: unemployment rate, % of labour force, NBS Nigeria Labour
-//   Force Survey Annual Report 2023 (new methodology, ILO guidelines).
-//   Kogi and Osun are null: their rates were not in the published state
-//   chart the figures below are taken from.
-// literacy: adult literacy rate (age 15+, in any language), %,
-//   NBS / CBN / NCC Socio-Economic Survey on Nigeria 2009, Table 3.39
-//   (2008). "In any language" includes reading and writing in English or
-//   a Nigerian language, which is why northern states score higher here
-//   than on English-only measures.
 export const STATE_STATS = {
   "Abia":        { poverty: 30.67, unemployment: 18.7, literacy: 87.4 },
   "Adamawa":     { poverty: 75.41, unemployment: 3.2,  literacy: 58.4 },
@@ -415,7 +402,6 @@ export const STATE_STATS = {
   "FCT Abuja":   { poverty: 38.66, unemployment: 14.1, literacy: 67.1 },
 };
 
-// Source list for the Sources page.
 export const SOURCES = [
   { name: "World Bank, World Development Indicators", what: "Population, GDP, GDP per capita, GDP growth, inflation, unemployment (ILO modelled), life expectancy, under-5 mortality, health spending, literacy, internet use, electricity use, urban share, fertility, age structure. Series as published in the WDI API, accessed 26 November 2026.", covers: "Most series, 2015–2024" },
   { name: "National Bureau of Statistics (NBS)", what: "Consumer Price Index (headline inflation); Nigeria Labour Force Survey (unemployment 5.3%, Q1 2024); Nigeria Living Standards Survey (poverty 40.1%, 2018/19); Multidimensional Poverty Index with UNDP (133 million people, 63%, 2022); GDP rebasing 2024.", covers: "Inflation, jobs, poverty" },
@@ -431,6 +417,9 @@ export const SOURCES = [
   { name: "World Bank, World Development Indicators — new series added November 2026", what: "Age dependency ratio (SP.POP.DPND), rural population share (SP.RUR.TOTL.ZS), GDP per capita in PPP terms (NY.GDP.PCAP.PP.CD), access to electricity in rural and urban areas (EG.ELC.ACCS.RU.ZS, EG.ELC.ACCS.UR.ZS) and personal remittances received (BX.TRF.PWKR.CD.DT). Series as published in the WDI API, fetched 27 November 2026. Two series were checked and left out because the World Bank publishes no values for Nigeria in 2015–2024: exports and imports as a share of GDP, and central government debt as a share of GDP.", covers: "Dependency, rural share, PPP income, electricity split, remittances" },
   { name: "World Bank, World Development Indicators — African peers, 2024", what: "Population, GDP, GDP per capita and life expectancy for Nigeria, Ethiopia, Egypt, South Africa, Kenya, Algeria and Ghana, used on the Rankings page. GDP per capita is GDP divided by population, as the World Bank publishes it; Nigeria's $1,084 matches the published series exactly.", covers: "Rankings page" },
   { name: "National Bureau of Statistics (NBS) — national poverty line", what: "The national poverty line of ₦137,430 per person per year, set in the Nigeria Living Standards Survey 2018-19. The poverty-line checker on the Tools page inflates it to 2024 naira with the site's own CPI series (about ₦359,000 per person per year) and compares a household's income per person against it.", covers: "Poverty-line checker" },
+  { name: "World Bank, World Development Indicators — new series added November 2026 (v5)", what: "Agriculture, forestry and fishing value added (NV.AGR.TOTL.ZS), services value added (NV.SRV.TOTL.ZS) and industry value added (NV.IND.TOTL.ZS), all as % of GDP 2015–2024, and oil rents (NY.GDP.PETR.RT.ZS) 2015–2021 — no values are published for 2022–2024, so that series ends in 2021. Series as published in the WDI API, fetched 27 November 2026.", covers: "Economy mix, oil rents" },
+  { name: "World Bank, World Development Indicators — Nigeria in the World, 2024", what: "Nigeria against the world aggregate (WLD) and Sub-Saharan Africa (SSF) on population, GDP per capita, life expectancy, internet users, electricity access, fertility, GDP growth, urban share, under-5 mortality and adult literacy — all 2024, from the WDI API, fetched 27 November 2026. The world and regional figures are the Bank's own published aggregates.", covers: "World page" },
+  { name: "National Minimum Wage Acts and reporting", what: "National Minimum Wage Act 1981 (₦125), 1991 review (₦250), 1998 review (₦3,000), National Minimum Wage Act 2000 (₦5,500), National Minimum Wage (Amendment) Act 2011 (₦18,000), National Minimum Wage Act 2019 (₦30,000) and National Minimum Wage (Amendment) Act 2024 (₦70,000, signed 29 July 2024). Dollar figures: ₦30,000 was $98 at ₦306.08/US$1 in 2019 (BusinessDay); ₦70,000 is about $50 at the CBN official rate of ₦1,397/US$1, 25 November 2026. SBM Intelligence (2024) on the wage being the lowest among Africa's top ten economies.", covers: "Wage Checker" },
 ];
 
 export const NAV = [
@@ -443,6 +432,9 @@ export const NAV = [
   { hash: "#/zones", label: "Zones" },
   { hash: "#/compare", label: "Compare" },
   { hash: "#/rankings", label: "Rankings" },
+  { hash: "#/world", label: "Nigeria in the World" },
+  { hash: "#/year", label: "2024 in Figures" },
+  { hash: "#/wage", label: "Wage Checker" },
   { hash: "#/explorer", label: "Data Explorer" },
   { hash: "#/tools", label: "Tools" },
   { hash: "#/sources", label: "Sources" },
