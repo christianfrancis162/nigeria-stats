@@ -35,7 +35,11 @@ function handIn() {
   mkdirSync(outputDir, { recursive: true });
 
   // The site itself, plain static files.
-  cpSync(join(repoRoot, "app"), join(outputDir, "app"), { recursive: true });
+  const site = join(repoRoot, "app");
+  if (!existsSync(site)) {
+    throw new Error(`site directory missing: ${site}`);
+  }
+  cpSync(site, join(outputDir, "app"), { recursive: true });
 
   // The screenshots, when they exist.
   const shots = join(repoRoot, "screenshots");
