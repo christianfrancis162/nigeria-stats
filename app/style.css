@@ -111,6 +111,42 @@ a.kpi:hover { border-color: var(--green-bright); }
   text-decoration: none; padding: 0.55rem 1rem; border-radius: 0.5rem; margin-top: 0.8rem;
 }
 .btn:hover { background: var(--green-deep); color: #fff; }
+.btn-ghost { background: #fff; color: var(--green); border: 1.5px solid var(--green); }
+.btn-ghost:hover { background: #e8f2ec; color: var(--green-deep); }
+.card .btn + .btn { margin-left: 0.5rem; }
+
+/* Tile map (States page) */
+.map-grid {
+  display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px;
+  max-width: 640px; margin: 0.9rem 0;
+}
+.map-tile {
+  font: inherit; font-size: 0.72rem; font-weight: 700; line-height: 1.15;
+  color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  min-width: 0; overflow-wrap: anywhere;
+  aspect-ratio: 1 / 1; padding: 2px; border: 0; border-radius: 0.3rem;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  cursor: pointer;
+}
+.map-tile:hover { filter: brightness(1.15); }
+.map-tile.selected { outline: 3px solid var(--ink); outline-offset: 1px; }
+.map-legend { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; }
+.map-detail { border-top: 2px solid var(--line); margin-top: 1rem; padding-top: 0.8rem; }
+.map-detail h3 { margin-top: 0; }
+tr.row-picked td { background: #fdf6d8; }
+
+/* Tools page */
+.tool-form { display: flex; flex-wrap: wrap; gap: 0.7rem 1.2rem; align-items: end; margin: 0.6rem 0 0.4rem; }
+.tool-form label { font-weight: 700; font-size: 0.95rem; }
+.tool-form input, .tool-form select {
+  font: inherit; font-weight: 400; padding: 0.5rem 0.6rem; margin-left: 0.35rem;
+  border: 1.5px solid var(--line); border-radius: 0.5rem; background: #fff; color: var(--ink);
+}
+.tool-form input:focus, .tool-form select:focus { border-color: var(--green); outline: 3px solid rgba(11, 107, 74, 0.25); }
+.tool-form input { width: 9.5rem; }
+.tool-result { border-top: 2px solid var(--line); margin-top: 0.9rem; padding-top: 0.8rem; }
+.tool-answer { font-size: 1.15rem; }
+.tool-answer strong { font-size: 1.3rem; }
 
 /* Charts */
 .chart-svg { width: 100%; height: auto; display: block; }
@@ -176,4 +212,8 @@ a.kpi:hover { border-color: var(--green-bright); }
   .kpi-value { font-size: 1.35rem; }
   .hbar-row { grid-template-columns: 5.5rem 1fr 3.8rem; }
   .lede { font-size: 1.05rem; }
+  .map-grid { gap: 3px; }
+  .map-tile { font-size: 0.48rem; border-radius: 0.2rem; }
+  .tool-form input { width: 8rem; }
+  .tool-answer { font-size: 1.05rem; }
 }

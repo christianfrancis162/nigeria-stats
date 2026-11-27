@@ -51,6 +51,11 @@ export function overview(ui) {
     <input id="fact-search" class="search" type="search" placeholder="Try “GDP”, “inflation”, “literacy”…" value="${esc(ui.factQuery || "")}" autocomplete="off">
     <div id="fact-results">${factCards(ui.factQuery)}</div>
   </section>
+  <section class="card">
+    <h2>Do more with the figures</h2>
+    <p class="muted">Two things the tables alone cannot do: see where the people are, and put a naira figure from an earlier year into today's money.</p>
+    <p><a class="btn" href="#/states">Map of all 36 states + FCT →</a> <a class="btn btn-ghost" href="#/tools">Inflation &amp; naira tools →</a></p>
+  </section>
   ${chartCard("Population, 2015–2024", rangeButtons(ui.range) + lineChart(sliceSeries(SERIES.population, ui.range)), SERIES.population.source)}
   ${chartCard("Real GDP growth, 2015–2024", barChart(SERIES.gdpGrowth), SERIES.gdpGrowth.source, "2020 is the COVID-19 recession year. The World Bank series and the NBS headline differ for 2020–2024 because the NBS rebased GDP in 2024; the chart shows the World Bank series as published.")}
   <section class="card">
@@ -191,16 +196,79 @@ export function statesPage(ui) {
   return `
   <section class="page-head"><h1>States</h1><p class="lede">All 36 states and the Federal Capital Territory, by the 2006 census — the last census Nigeria has held. Click a column heading to sort; use the search to filter.</p></section>
   <section class="card">
+    <h2>Nigeria, state by state</h2>
+    <p class="muted">Tile map — each square is one state, placed where it sits in the country and coloured by its geopolitical zone. Select a square to see that state's figures.</p>
+    <div id="nigeria-map"><p class="muted">Loading the map…</p></div>
+  </section>
+  <section class="card">
     <label class="search-label" for="state-search">Search states</label>
     <input id="state-search" class="search" type="search" placeholder="Try “Kano”, “South West”, “Rivers”…" value="${esc(ui.stateQuery || "")}" autocomplete="off">
     <p class="muted">${rows.length} of 37 areas shown · Census total ${total.toLocaleString("en-US")} people</p>
     <div class="table-wrap"><table class="data-table">
       <thead><tr><th>#</th>${head("name", "State")}${head("zone", "Zone")}${head("pop", "Population (2006)")}${head("share", "Share")}</tr></thead>
-      <tbody>${rows.map((s) => `<tr><td>${s.rank}</td><td>${esc(s.name)}</td><td>${esc(s.zone)}</td><td class="num">${s.pop.toLocaleString("en-US")}</td><td class="num">${s.share.toFixed(2)}%</td></tr>`).join("")}</tbody>
+      <tbody>${rows.map((s) => `<tr data-state="${esc(s.name)}"><td>${s.rank}</td><td>${esc(s.name)}</td><td>${esc(s.zone)}</td><td class="num">${s.pop.toLocaleString("en-US")}</td><td class="num">${s.share.toFixed(2)}%</td></tr>`).join("")}</tbody>
     </table></div>
     <p class="source">Source: National Population Commission, 2006 Population and Housing Census, final results (Federal Government Gazette, 2 February 2009).</p>
     <p class="note">These figures are 19 years old. The National Bureau of Statistics publishes projected state populations, but the census remains the official count until a new census is held.</p>
   </section>`;
+}
+
+export function toolsPage() {
+  const years = SERIES.inflation.years.slice(0, -1);
+  return `
+  <section class="page-head"><h1>Tools</h1><p class="lede">Put the figures to work: what an amount from an earlier year is worth in 2024 naira, and what it converts to in dollars — both computed live from the sourced series on this site.</p></section>
+  <section class="card">
+    <h2>Inflation calculator</h2>
+    <p class="muted">How much has the naira's buying power fallen? Enter an amount and a year; the calculator compounds each year's annual average inflation up to 2024 and shows its working.</p>
+    <div class="tool-form">
+      <label>Amount <input id="cpi-amount" type="number" min="1" step="any" value="100" inputmode="decimal" aria-label="Amount in naira"> <span class="muted">naira</span></label>
+      <label>From year
+        <select id="cpi-year" aria-label="From year">${years.map((y) => `<option value="${y}"${y === 2015 ? " selected" : ""}>${y}</option>`).join("")}</select>
+      </label>
+      <label>Show
+        <select id="cpi-direction" aria-label="Direction">
+          <option value="to2024" selected>What it is worth in 2024</option>
+          <option value="back">What 2024 money was worth then</option>
+        </select>
+      </label>
+    </div>
+    <div id="cpi-result" class="tool-result" aria-live="polite"></div>
+  </section>
+  <section class="card">
+    <h2>Naira converter</h2>
+    <p class="muted">Convert between naira and US dollars at the Central Bank of Nigeria's official rate — ₦1,397 per US$1, the NFEM close on 25 November 2026. The rate moves every trading day, so treat the answer as an estimate.</p>
+    <div class="tool-form">
+      <label>Amount <input id="fx-amount" type="number" min="0" step="any" value="100000" inputmode="decimal" aria-label="Amount to convert"></label>
+      <label>Convert
+        <select id="fx-direction" aria-label="Conversion direction">
+          <option value="ngn-usd" selected>Naira → US dollars</option>
+          <option value="usd-ngn">US dollars → Naira</option>
+        </select>
+      </label>
+    </div>
+    <div id="fx-result" class="tool-result" aria-live="polite"></div>
+  </section>
+  <section class="card">
+    <h2>Why these tools</h2>
+    <p>The inflation calculator uses the same CPI series as the <a href="#/economy">Economy</a> page chart (NBS Consumer Price Index / World Bank, annual average inflation 2015–2024), so its answers agree with the charts. The converter uses the CBN's published official rate, dated on the page, rather than a rate with no date. Both show their working and their source with every answer.</p>
+  </section>`;
+}
+
+// Per-route enhancements that arrive by dynamic import() after the first
+// load, so the first load stays small: the map on the States page and the
+// tools on the Tools page. Called by main.js after each render; the page is
+// only marked ready once the enhancement for its route has finished.
+export async function enhance(path, ui) {
+  if (path === "/states") {
+    const box = document.getElementById("nigeria-map");
+    if (box) {
+      const { renderMap } = await import("./map.js");
+      renderMap(box, ui);
+    }
+  } else if (path === "/tools") {
+    const { mountTools } = await import("./tools.js");
+    mountTools();
+  }
 }
 
 export function sourcesPage() {
@@ -229,6 +297,7 @@ export const ROUTES = {
   "/health": healthPage,
   "/education": educationPage,
   "/states": statesPage,
+  "/tools": toolsPage,
   "/sources": sourcesPage,
 };
 

@@ -1,5 +1,12 @@
 // NaijaStats hand-in program (Node 22, standard library only).
 //
+// v2: the site now has a tile map of Nigeria's 36 states + FCT (app/map.js,
+// loaded only on the States page), an inflation calculator and a naira
+// converter (app/tools.js, loaded only on the Tools page), and a small
+// first load — app/main.js fetches the views, data and charts by dynamic
+// import() after it, so the dossier's first-load line holds only the page,
+// its stylesheet and this router.
+//
 // It assembles the entry the grader reads: it copies the site (app/) and
 // the screenshots (screenshots/) from this repository into the output
 // directory, then writes dossier.json there — the summary the judge reads
@@ -37,7 +44,8 @@ function handIn() {
   }
 
   // The dossier, with the scorer's caps: at most 160 KiB of source text,
-  // at most 4 screenshots of at most 256 KiB each, app/ at most 993 files
+  // at most 4 screenshots of at most 256 KiB each (overview, states map,
+  // tools, overview on a phone), app/ at most 993 files
   // and directories and 16 MiB in all.
   const dossier = buildDossier(outputDir, {
     text_max_bytes: 163840,

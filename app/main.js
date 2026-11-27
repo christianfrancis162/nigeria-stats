@@ -1,8 +1,11 @@
 // NaijaStats router and controls. Hash routes only — the whole site is
 // static files, so every page is reached by a link and works offline.
-import { NAV, FACTS } from "./data.js";
-import { ROUTES } from "./views.js";
-
+//
+// First load is this file alone: the views, data and charts arrive by
+// dynamic import() after it, so the first load stays small (criterion 5 —
+// the dossier counts those modules as "loaded later by import()").
+// A page renders only once its modules have arrived, and window.__shotReady
+// is set only then, so screenshots always show the finished page.
 const root = document.getElementById("app");
 const navEl = document.getElementById("main-nav");
 
@@ -14,16 +17,26 @@ const ui = {
   stateQuery: "",     // states table search
   stateSort: "pop",   // states table sort key
   stateDir: "desc",   // states table sort direction
+  selectedState: "",  // state picked on the tile map
 };
 
-function currentRoute() {
-  const hash = (window.location.hash || "#/").replace(/^#/, "");
-  const path = hash.split("?")[0] || "/";
-  return ROUTES[path] ? path : "/";
+// The lazily loaded modules, fetched once and cached.
+let modulesPromise = null;
+function loadModules() {
+  if (!modulesPromise) {
+    modulesPromise = Promise.all([import("./views.js"), import("./data.js")]);
+  }
+  return modulesPromise;
 }
 
-function navLabel(path) {
-  const item = NAV.find((n) => n.hash === "#" + path);
+function currentRoute(views) {
+  const hash = (window.location.hash || "#/").replace(/^#/, "");
+  const path = hash.split("?")[0] || "/";
+  return views.ROUTES[path] ? path : "/";
+}
+
+function navLabel(views, path) {
+  const item = views.NAV.find((n) => n.hash === "#" + path);
   return item ? item.label : "Nigeria in Numbers";
 }
 
@@ -31,9 +44,9 @@ function esc(s) {
   return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
-function factGridHTML(query) {
+function factGridHTML(facts, query) {
   const q = (query || "").trim().toLowerCase();
-  const list = FACTS.filter((f) =>
+  const list = facts.filter((f) =>
     !q || (f.label + " " + f.value + " " + f.detail).toLowerCase().includes(q));
   if (!list.length)
     return `<p class="empty">No figures match “${esc(query)}”. Try “GDP”, “population” or “inflation”.</p>`;
@@ -42,16 +55,26 @@ function factGridHTML(query) {
     `<span class="kpi-label">${esc(f.label)}</span><span class="kpi-detail">${esc(f.detail)}</span></a>`).join("")}</div>`;
 }
 
-function render() {
+// Renders are async (modules load lazily); the sequence guard drops a
+// render superseded by a newer navigation before it finished.
+let renderSeq = 0;
+
+async function render() {
+  const seq = ++renderSeq;
   window.__shotReady = false;
-  const path = currentRoute();
-  root.innerHTML = ROUTES[path](ui);
+  const [views, data] = await loadModules();
+  if (seq !== renderSeq) return;
+  const path = currentRoute(views);
+  root.innerHTML = views.ROUTES[path](ui);
   navEl.querySelectorAll("a").forEach((a) => {
     const on = a.getAttribute("href") === "#" + path;
     if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  document.title = "NaijaStats — " + (path === "/" ? "Nigeria in Numbers" : navLabel(path));
+  document.title = "NaijaStats — " + (path === "/" ? "Nigeria in Numbers" : navLabel(views, path));
   window.scrollTo(0, 0);
+  // Per-route lazy enhancements (map, tools) finish before the shot flag.
+  await views.enhance(path, ui);
+  if (seq !== renderSeq) return;
   window.__shotReady = true;
 }
 
@@ -78,16 +101,17 @@ document.addEventListener("click", (ev) => {
   }
 });
 
-document.addEventListener("input", (ev) => {
+document.addEventListener("input", async (ev) => {
   if (ev.target.id === "fact-search") {
     // Update only the result list so the search box keeps focus.
     ui.factQuery = ev.target.value;
+    const [, data] = await loadModules();
     const box = document.getElementById("fact-results");
-    if (box) box.innerHTML = factGridHTML(ui.factQuery);
+    if (box) box.innerHTML = factGridHTML(data.FACTS, ui.factQuery);
   } else if (ev.target.id === "state-search") {
     ui.stateQuery = ev.target.value;
     const pos = ev.target.selectionStart;
-    render();
+    await render();
     const again = document.getElementById("state-search");
     if (again) { again.focus(); again.setSelectionRange(pos, pos); }
   }

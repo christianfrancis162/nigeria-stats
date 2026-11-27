@@ -10,9 +10,62 @@ export const META = {
   capital: "Abuja",
   government: "Federal republic — 36 states and the Federal Capital Territory",
   currency: "Naira (NGN)",
-  updated: "26 November 2026",
+  updated: "27 November 2026",
   note: "Latest full-year figures are for 2024 unless a figure names another year.",
 };
+
+// The naira–dollar rate the currency converter uses: the Central Bank of
+// Nigeria's official (NFEM) close of ₦1,397 per US$1 on 25 November 2026
+// (Tribune / Nairametrics reports of the CBN's published rate). The rate
+// moves every trading day, so the converter labels its answers estimates.
+export const FX_RATE = {
+  ngnPerUsd: 1397,
+  asOf: "25 November 2026",
+  source: "Central Bank of Nigeria, Nigerian Foreign Exchange Market (NFEM) official close, 25 November 2026",
+};
+
+// Tile-map positions for the States page: each square is one state, placed
+// in the column and row where it sits in the country (1 = west / north).
+// Names must match STATES exactly; zones and populations come from there.
+export const STATE_TILES = [
+  { name: "Sokoto", col: 1, row: 1 },
+  { name: "Katsina", col: 3, row: 1 },
+  { name: "Jigawa", col: 5, row: 1 },
+  { name: "Yobe", col: 6, row: 1 },
+  { name: "Borno", col: 8, row: 1 },
+  { name: "Kebbi", col: 1, row: 2 },
+  { name: "Zamfara", col: 2, row: 2 },
+  { name: "Kano", col: 4, row: 2 },
+  { name: "Bauchi", col: 6, row: 2 },
+  { name: "Gombe", col: 7, row: 2 },
+  { name: "Adamawa", col: 8, row: 2 },
+  { name: "Niger", col: 2, row: 3 },
+  { name: "Kaduna", col: 4, row: 3 },
+  { name: "Plateau", col: 5, row: 3 },
+  { name: "Taraba", col: 8, row: 3 },
+  { name: "Kwara", col: 2, row: 4 },
+  { name: "FCT Abuja", col: 3, row: 4 },
+  { name: "Nasarawa", col: 4, row: 4 },
+  { name: "Benue", col: 6, row: 4 },
+  { name: "Oyo", col: 2, row: 5 },
+  { name: "Osun", col: 3, row: 5 },
+  { name: "Ekiti", col: 4, row: 5 },
+  { name: "Kogi", col: 5, row: 5 },
+  { name: "Enugu", col: 7, row: 5 },
+  { name: "Cross River", col: 8, row: 5 },
+  { name: "Ogun", col: 2, row: 6 },
+  { name: "Ondo", col: 4, row: 6 },
+  { name: "Edo", col: 5, row: 6 },
+  { name: "Anambra", col: 6, row: 6 },
+  { name: "Ebonyi", col: 7, row: 6 },
+  { name: "Lagos", col: 2, row: 7 },
+  { name: "Delta", col: 5, row: 7 },
+  { name: "Imo", col: 6, row: 7 },
+  { name: "Abia", col: 7, row: 7 },
+  { name: "Akwa Ibom", col: 8, row: 7 },
+  { name: "Bayelsa", col: 5, row: 8 },
+  { name: "Rivers", col: 7, row: 8 },
+];
 
 // Year series. Each series carries its unit, its source and the years it covers.
 export const SERIES = {
@@ -218,5 +271,6 @@ export const NAV = [
   { hash: "#/health", label: "Health" },
   { hash: "#/education", label: "Education" },
   { hash: "#/states", label: "States" },
+  { hash: "#/tools", label: "Tools" },
   { hash: "#/sources", label: "Sources" },
 ];
