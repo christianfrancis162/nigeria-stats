@@ -20,7 +20,7 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 // In the grader, MAKEFUN_OUTPUT_DIR is unset and /output is used.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -31,8 +31,14 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
 function handIn() {
   // Start from an empty output directory so stale files never leak in.
-  rmSync(outputDir, { recursive: true, force: true });
+  // Clear the directory's CONTENTS, never the directory itself: the
+  // grader mounts /output as a volume, and removing the mount point
+  // itself throws EBUSY and fails the run with exit code 1 — that is
+  // what got the v1 entry rejected. (HomeLedger v1 failed the same way.)
   mkdirSync(outputDir, { recursive: true });
+  for (const entry of readdirSync(outputDir)) {
+    rmSync(join(outputDir, entry), { recursive: true, force: true });
+  }
 
   // The site itself, plain static files.
   const site = join(repoRoot, "app");

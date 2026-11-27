@@ -12,8 +12,9 @@ export function fmtValue(n, unit) {
   if (unit === "people") return fmtNum(n);
   if (unit === "US$ billion" || unit === "US$ billion (PPP)") return "$" + n.toFixed(1) + "bn";
   if (unit === "US$") return "$" + Math.round(n).toLocaleString("en-US");
-  if (unit === "% per year" || unit === "% of population" || unit === "%" || unit === "% of labour force" || unit === "% of GDP")
+  if (unit === "% per year" || unit === "% of population" || unit === "%" || unit === "% of labour force" || unit === "% of GDP" || unit === "% of land area")
     return (Math.round(n * 10) / 10) + "%";
+  if (unit === "per 100 people") return (Math.round(n * 10) / 10) + " /100";
   if (unit === "years") return (Math.round(n * 10) / 10) + " yrs";
   if (unit === "deaths per 1,000 live births") return String(Math.round(n * 10) / 10);
   if (unit === "kWh per person") return Math.round(n) + " kWh";

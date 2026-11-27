@@ -58,7 +58,15 @@ export function renderMap(container, ui) {
     `</dl>` +
     `<p class="source">Source: National Population Commission, 2006 Population and Housing Census, final results (Federal Government Gazette, 2 February 2009).</p>` +
     `<p class="muted">Select a square to see that state. Its row is highlighted in the table below.</p>` +
+    `<p><button type="button" class="btn btn-ghost" id="map-state-csv">Download this state's data (CSV)</button></p>` +
     `</div>`;
+
+  container.querySelector("#map-state-csv").addEventListener("click", () => {
+    import("./csv.js").then(({ stateToCsv, downloadCsv }) => {
+      const ok = downloadCsv(`naijastats-${selected.name}.csv`.replace(/\s+/g, "-").toLowerCase(), stateToCsv(selected.name));
+      if (!ok) alert("The download was blocked by the browser. Allow downloads from this site and try again.");
+    });
+  });
 
   container.querySelectorAll(".map-tile").forEach((btn) => {
     btn.addEventListener("click", () => {

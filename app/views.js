@@ -121,6 +121,8 @@ export function economyPage(ui) {
   ${chartCard("GDP (PPP), 2015–2024", lineChart(SERIES.gdpPpp, { color: "#149a6d" }), SERIES.gdpPpp.source, "On a purchasing-power basis the economy is far larger — $2.12 trillion in 2024 — because local prices are much lower than in the United States.")}
   ${chartCard("Inflation, annual average, 2015–2024", lineChart(SERIES.inflation, { color: "#b3402a" }), SERIES.inflation.source, "Inflation climbed every year from 2021 to 2024, reaching 33.2% in 2024, driven by the naira float, fuel subsidy removal (May 2023) and food prices. The CPI was rebased in January 2025; headline inflation printed 24.5% that month on the new base.")}
   ${chartCard("Unemployment (ILO modelled estimate), 2015–2024", lineChart(SERIES.unemploymentIlo, { color: "#c9a227" }), SERIES.unemploymentIlo.source, "This is the ILO modelled series. The NBS's own labour force survey — a different measure, using a new methodology since 2023 — put unemployment at 5.3% in Q1 2024. The two should not be mixed.")}
+  ${chartCard("Access to electricity, 2015–2024", lineChart(SERIES.electricityAccess, { color: "#2a6f97" }), SERIES.electricityAccess.source, "About three in five Nigerians had access to electricity in 2024 — up from about half in 2015, but still far from universal. Access is much lower in rural areas than in cities.")}
+  ${chartCard("Forest area, 2015–2024", lineChart(SERIES.forestArea, { color: "#0b6b4a" }), SERIES.forestArea.source, "Nigeria is losing forest steadily — about 1.3 percentage points of land area over the decade — to farming, logging and fuelwood cutting.")}
   <section class="card">
     <h2>Oil, debt and power</h2>
     <dl class="glance">
@@ -142,6 +144,7 @@ export function healthPage() {
   ${chartCard("Life expectancy at birth, 2015–2024", lineChart(SERIES.lifeExpectancy), SERIES.lifeExpectancy.source, "Up 2.7 years since 2015. The global average is above 70 years.")}
   ${chartCard("Under-5 mortality, 2015–2024", barChart(SERIES.under5Mortality, { color: "#b3402a" }), SERIES.under5Mortality.source, "About 116 of every 1,000 children born die before their fifth birthday — one of the highest rates in the world. The fall over the decade is slow.")}
   ${chartCard("Health expenditure, 2015–2023", barChart(SERIES.healthSpend, { color: "#149a6d" }), SERIES.healthSpend.source, "Total health spending — government, private and donor — is about 4% of GDP, low by world standards. Most of it is paid out of pocket.")}
+  ${chartCard("Access to clean fuels for cooking, 2015–2024", lineChart(SERIES.cleanCooking, { color: "#c9a227" }), SERIES.cleanCooking.source, "Only 28% of Nigerians cooked with clean fuels in 2024 — most still cook over firewood or charcoal, and the smoke is a major cause of respiratory illness, above all for women and children.")}
   <section class="card">
     <h2>What the numbers mean</h2>
     <ul class="notes-list">
@@ -158,6 +161,7 @@ export function educationPage() {
   <div class="hero-kpis">${["literacy", "oos", "internet"].map((id) => FACTS.find((f) => f.id === id)).map(kpi).join("")}</div>
   ${chartCard("Adult literacy rate (age 15+)", barChart({ label: "Adult literacy rate", unit: "%", years: SERIES.literacy.years, values: SERIES.literacy.values }, { color: "#0b6b4a" }), SERIES.literacy.source, "Only three survey years are published for Nigeria in this series: 2016, 2021 and 2024. The trend is up, but nearly three in ten adults still cannot read or write.")}
   ${chartCard("People using the internet, 2015–2024", lineChart(SERIES.internet, { color: "#149a6d" }), SERIES.internet.source, "Internet use has nearly doubled in a decade, to 41.2% in 2024 — the base on which digital learning and remote work grow.")}
+  ${chartCard("Mobile cellular subscriptions, 2015–2024", lineChart(SERIES.mobileSubs, { color: "#2a6f97" }), SERIES.mobileSubs.source, "Subscriptions per 100 people peaked at 99.6 in 2022, then fell to 70.8 in 2024 after the NIN-SIM linkage clean-up disconnected unlinked lines — a count of active subscriptions, not of people with phones.")}
   <section class="card">
     <h2>Out of school</h2>
     <p>UNICEF estimated in 2022 that about 18.3 million Nigerian children of primary-school age were out of school — one of the largest out-of-school populations in the world. The north-east, affected by conflict, and the north-west account for most of them. Girls are more likely than boys to be out of school, and children from the poorest households most of all.</p>
@@ -210,6 +214,8 @@ export function statesPage(ui) {
     </table></div>
     <p class="source">Source: National Population Commission, 2006 Population and Housing Census, final results (Federal Government Gazette, 2 February 2009).</p>
     <p class="note">These figures are 19 years old. The National Bureau of Statistics publishes projected state populations, but the census remains the official count until a new census is held.</p>
+    <p><button type="button" class="btn" data-action="download-states-csv">Download the states table (CSV)</button> <a class="btn btn-ghost" href="#/compare">Compare two states →</a></p>
+    <p class="muted">The CSV holds all 37 areas with census population, share of Nigeria, poverty rate (2019), unemployment rate (2023) and adult literacy (2008). A figure that was not published for a state is left blank.</p>
   </section>`;
 }
 
@@ -268,7 +274,54 @@ export async function enhance(path, ui) {
   } else if (path === "/tools") {
     const { mountTools } = await import("./tools.js");
     mountTools();
+  } else if (path === "/compare") {
+    const box = document.getElementById("compare-app");
+    if (box) {
+      const { renderCompare } = await import("./compare.js");
+      renderCompare(box, ui);
+    }
+  } else if (path === "/explorer") {
+    const box = document.getElementById("explorer-app");
+    if (box) {
+      const { renderExplorer } = await import("./explorer.js");
+      renderExplorer(box);
+    }
   }
+}
+
+export function comparePage() {
+  return `
+  <section class="page-head"><h1>Compare states</h1><p class="lede">Pick any two states and see them side by side — population, poverty, unemployment and literacy, each with its source and year. “Leads” means the better figure: more people or higher literacy is more; a lower poverty or unemployment rate is better.</p></section>
+  <section class="card">
+    <h2>Two states, head to head</h2>
+    <p class="muted">Lagos and Kano — the two largest states — are loaded first. Change either pick, swap them, or clear them and start again.</p>
+    <div id="compare-app"><p class="muted">Loading the comparison…</p></div>
+  </section>
+  <section class="card">
+    <h2>What the figures are</h2>
+    <ul class="notes-list">
+      <li><strong>Population</strong> is the 2006 census (National Population Commission) — the last census Nigeria has held, so it is the latest official state count.</li>
+      <li><strong>Poverty rate</strong> is the NBS Nigeria Living Standards Survey 2018-19. Borno has no figure: the NBS excluded it because its sample was not representative of the whole state.</li>
+      <li><strong>Unemployment rate</strong> is the NBS Nigeria Labour Force Survey Annual Report 2023. Kogi and Osun have no figure: they were not in the published state chart.</li>
+      <li><strong>Adult literacy</strong> is the NBS/CBN/NCC Socio-Economic Survey 2009 (2008 figures), in any language — reading and writing in English or a Nigerian language.</li>
+    </ul>
+    <p><a class="btn btn-ghost" href="#/states">All 36 states + FCT →</a> <a class="btn btn-ghost" href="#/explorer">Every indicator in the data →</a></p>
+  </section>`;
+}
+
+export function explorerPage() {
+  return `
+  <section class="page-head"><h1>Data Explorer</h1><p class="lede">Every indicator in the dataset, one row per year — searchable, filterable by category and year, sortable by column, and downloadable as a CSV file with exactly the rows you see.</p></section>
+  <section class="card">
+    <h2>All the data, in one table</h2>
+    <p class="muted">National series from the World Bank, the NBS and the other named sources, plus the site's headline figures. Click a column heading to sort by it; click again to reverse.</p>
+    <div id="explorer-app"><p class="muted">Loading the data…</p></div>
+  </section>
+  <section class="card">
+    <h2>Take the data with you</h2>
+    <p>The CSV download holds exactly the rows shown above, after your search and filters — indicator, category, year, value, unit and source on every row. Use it in a spreadsheet, a classroom or your own analysis; the source column says where each figure came from.</p>
+    <p><a class="btn btn-ghost" href="#/sources">Sources &amp; methods →</a></p>
+  </section>`;
 }
 
 export function sourcesPage() {
@@ -297,6 +350,8 @@ export const ROUTES = {
   "/health": healthPage,
   "/education": educationPage,
   "/states": statesPage,
+  "/compare": comparePage,
+  "/explorer": explorerPage,
   "/tools": toolsPage,
   "/sources": sourcesPage,
 };

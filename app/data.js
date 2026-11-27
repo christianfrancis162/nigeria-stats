@@ -181,6 +181,34 @@ export const SERIES = {
     years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
     values: [173.83, 177.39, 138.23, 139.51, 138.31, 145.31, 153.02, 140.86, 144.2, 140.56],
   },
+  electricityAccess: {
+    label: "Access to electricity",
+    unit: "% of population",
+    source: "World Bank, World Development Indicators (EG.ELC.ACCS.ZS)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [52.5, 59.3, 54.4, 56.5, 55.4, 55.4, 59.5, 60.5, 61.2, 62.5],
+  },
+  mobileSubs: {
+    label: "Mobile cellular subscriptions",
+    unit: "per 100 people",
+    source: "World Bank, World Development Indicators (IT.CEL.SETS.P2)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [79.1, 79.0, 72.4, 84.3, 88.1, 95.4, 89.3, 99.6, 98.5, 70.8],
+  },
+  cleanCooking: {
+    label: "Access to clean fuels for cooking",
+    unit: "% of population",
+    source: "World Bank, World Development Indicators (EG.CFT.ACCS.ZS)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [5, 7, 10, 13, 16, 19, 22, 24, 26, 28],
+  },
+  forestArea: {
+    label: "Forest area",
+    unit: "% of land area",
+    source: "World Bank, World Development Indicators (AG.LND.FRST.ZS)",
+    years: [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024],
+    values: [20.20, 20.06, 19.92, 19.78, 19.64, 19.50, 19.37, 19.23, 19.09, 18.95],
+  },
 };
 
 // Single headline facts, each with its value, its year and its source.
@@ -201,6 +229,10 @@ export const FACTS = [
   { id: "fertility", label: "Fertility rate", value: "4.4 births per woman", detail: "2024 · World Bank, World Development Indicators", section: "population" },
   { id: "internet", label: "Internet users", value: "41.2%", detail: "2024 · World Bank, World Development Indicators", section: "education" },
   { id: "oos", label: "Children out of school", value: "18.3 million", detail: "2022 · UNICEF (primary-school age)", section: "education" },
+  { id: "elec", label: "Electricity access", value: "62.5%", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
+  { id: "mobile", label: "Mobile subscriptions", value: "70.8 per 100 people", detail: "2024 · World Bank, World Development Indicators", section: "education" },
+  { id: "cooking", label: "Clean cooking access", value: "28%", detail: "2024 · World Bank, World Development Indicators", section: "health" },
+  { id: "forest", label: "Forest area", value: "18.9% of land", detail: "2024 · World Bank, World Development Indicators", section: "economy" },
 ];
 
 // Age structure, 2024 (World Bank WDI: 0–14 41.0%, 65+ 3.0%; 15–64 is the remainder).
@@ -252,6 +284,60 @@ export const STATES = [
   { name: "FCT Abuja", pop: 1406239, zone: "North Central" },
 ];
 
+// State-level indicators for the Compare page, each with its source and year.
+// poverty: poverty headcount rate, % of population, NBS Nigeria Living
+//   Standards Survey 2018-19 ("Poverty and Inequality in Nigeria 2019").
+//   Borno is null: the NBS excluded it — its sample was not representative
+//   of the whole state because parts could not be reached.
+// unemployment: unemployment rate, % of labour force, NBS Nigeria Labour
+//   Force Survey Annual Report 2023 (new methodology, ILO guidelines).
+//   Kogi and Osun are null: their rates were not in the published state
+//   chart the figures below are taken from.
+// literacy: adult literacy rate (age 15+, in any language), %,
+//   NBS / CBN / NCC Socio-Economic Survey on Nigeria 2009, Table 3.39
+//   (2008). "In any language" includes reading and writing in English or
+//   a Nigerian language, which is why northern states score higher here
+//   than on English-only measures.
+export const STATE_STATS = {
+  "Abia":        { poverty: 30.67, unemployment: 18.7, literacy: 87.4 },
+  "Adamawa":     { poverty: 75.41, unemployment: 3.2,  literacy: 58.4 },
+  "Akwa Ibom":   { poverty: 26.82, unemployment: 5.1,  literacy: 81.7 },
+  "Anambra":     { poverty: 14.78, unemployment: 4.8,  literacy: 78.2 },
+  "Bauchi":      { poverty: 61.53, unemployment: 4.2,  literacy: 36.6 },
+  "Bayelsa":     { poverty: 22.61, unemployment: 6.3,  literacy: 75.1 },
+  "Benue":       { poverty: 32.90, unemployment: 1.6,  literacy: 66.5 },
+  "Borno":       { poverty: null,  unemployment: 7.3,  literacy: 37.0 },
+  "Cross River": { poverty: 36.29, unemployment: 2.8,  literacy: 75.9 },
+  "Delta":       { poverty: 6.02,  unemployment: 8.2,  literacy: 85.4 },
+  "Ebonyi":      { poverty: 79.76, unemployment: 3.7,  literacy: 73.1 },
+  "Edo":         { poverty: 11.99, unemployment: 4.4,  literacy: 91.1 },
+  "Ekiti":       { poverty: 28.04, unemployment: 5.5,  literacy: 77.5 },
+  "Enugu":       { poverty: 58.13, unemployment: 5.9,  literacy: 68.1 },
+  "Gombe":       { poverty: 62.31, unemployment: 11.2, literacy: 75.1 },
+  "Imo":         { poverty: 28.86, unemployment: 10.9, literacy: 89.9 },
+  "Jigawa":      { poverty: 87.02, unemployment: 4.0,  literacy: 47.9 },
+  "Kaduna":      { poverty: 43.48, unemployment: 2.7,  literacy: 55.4 },
+  "Kano":        { poverty: 55.08, unemployment: 7.6,  literacy: 68.3 },
+  "Katsina":     { poverty: 56.42, unemployment: 2.8,  literacy: 29.6 },
+  "Kebbi":       { poverty: 50.17, unemployment: 1.6,  literacy: 55.8 },
+  "Kogi":        { poverty: 28.51, unemployment: null, literacy: 59.0 },
+  "Kwara":       { poverty: 20.35, unemployment: 4.8,  literacy: 54.9 },
+  "Lagos":       { poverty: 4.50,  unemployment: 5.5,  literacy: 95.0 },
+  "Nasarawa":    { poverty: 57.30, unemployment: 0.5,  literacy: 59.4 },
+  "Niger":       { poverty: 66.11, unemployment: 3.2,  literacy: 46.4 },
+  "Ogun":        { poverty: 9.32,  unemployment: 8.8,  literacy: 73.8 },
+  "Ondo":        { poverty: 12.52, unemployment: 5.7,  literacy: 81.4 },
+  "Osun":        { poverty: 8.52,  unemployment: null, literacy: 73.1 },
+  "Oyo":         { poverty: 9.83,  unemployment: 2.0,  literacy: 71.0 },
+  "Plateau":     { poverty: 55.05, unemployment: 7.4,  literacy: 71.2 },
+  "Rivers":      { poverty: 23.91, unemployment: 13.4, literacy: 86.8 },
+  "Sokoto":      { poverty: 87.73, unemployment: 1.2,  literacy: 48.6 },
+  "Taraba":      { poverty: 87.72, unemployment: 1.9,  literacy: 56.7 },
+  "Yobe":        { poverty: 72.34, unemployment: 3.3,  literacy: 39.6 },
+  "Zamfara":     { poverty: 73.98, unemployment: 3.1,  literacy: 70.7 },
+  "FCT Abuja":   { poverty: 38.66, unemployment: 14.1, literacy: 67.1 },
+};
+
 // Source list for the Sources page.
 export const SOURCES = [
   { name: "World Bank, World Development Indicators", what: "Population, GDP, GDP per capita, GDP growth, inflation, unemployment (ILO modelled), life expectancy, under-5 mortality, health spending, literacy, internet use, electricity use, urban share, fertility, age structure. Series as published in the WDI API, accessed 26 November 2026.", covers: "Most series, 2015–2024" },
@@ -262,6 +348,9 @@ export const SOURCES = [
   { name: "UNICEF Nigeria", what: "An estimated 18.3 million children of primary-school age out of school (2022).", covers: "Out-of-school children" },
   { name: "OPEC (secondary sources)", what: "Nigeria's crude oil output averaged about 1.5 million barrels per day in 2024. Crude oil is about 88% of merchandise export earnings (NBS foreign trade statistics).", covers: "Oil" },
   { name: "UN World Population Prospects 2024", what: "Population estimates and projections behind the World Bank population series.", covers: "Population" },
+  { name: "National Bureau of Statistics (NBS) — Nigeria Living Standards Survey 2018-19", what: "Poverty headcount rate by state, 2019, in 'Poverty and Inequality in Nigeria 2019'. National rate 40.1%; Sokoto highest at 87.73%, Lagos lowest at 4.50%. Borno was excluded: its sample was not representative of the whole state. Poverty line ₦137,430 per person per year.", covers: "Poverty by state" },
+  { name: "National Bureau of Statistics (NBS) — Nigeria Labour Force Survey, Annual Report 2023", what: "Unemployment rate by state, 2023, under the new methodology (ILO guidelines). National rate 5.4%; Abia highest at 18.7%, Nasarawa lowest at 0.5%. Kogi and Osun were not in the published state chart.", covers: "Unemployment by state" },
+  { name: "National Bureau of Statistics / Central Bank of Nigeria / Nigerian Communications Commission — Socio-Economic Survey on Nigeria, 2009", what: "Adult literacy rate (age 15+, in any language) by state, 2008, Table 3.39. National rate 66.0%; Lagos highest at 95.0%, Katsina lowest at 29.6%. 'In any language' includes reading and writing in English or a Nigerian language.", covers: "Literacy by state" },
 ];
 
 export const NAV = [
@@ -271,6 +360,8 @@ export const NAV = [
   { hash: "#/health", label: "Health" },
   { hash: "#/education", label: "Education" },
   { hash: "#/states", label: "States" },
+  { hash: "#/compare", label: "Compare" },
+  { hash: "#/explorer", label: "Data Explorer" },
   { hash: "#/tools", label: "Tools" },
   { hash: "#/sources", label: "Sources" },
 ];

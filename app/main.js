@@ -98,6 +98,12 @@ document.addEventListener("click", (ev) => {
       ui.stateDir = key === "name" || key === "zone" ? "asc" : "desc";
     }
     render();
+  } else if (action === "download-states-csv") {
+    // The states table as a CSV file, built live from the site's own data.
+    import("./csv.js").then(({ statesTableToCsv, downloadCsv }) => {
+      const ok = downloadCsv("naijastats-states.csv", statesTableToCsv());
+      if (!ok) alert("The download was blocked by the browser. Allow downloads from this site and try again.");
+    });
   }
 });
 
