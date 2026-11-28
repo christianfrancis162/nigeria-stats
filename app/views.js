@@ -1,4 +1,4 @@
-import { META, SERIES, FACTS, AGE_STRUCTURE, STATES, STATE_STATS, SOURCES, NAV } from "./data.js";
+import { META, SERIES, FACTS, AGE_STRUCTURE, STATES, STATE_STATS, SOURCES, NAV, DEBT, BUDGET_2024, WB } from "./data.js";
 import { lineChart, barChart, donutChart, hbarList, multiLineChart, fmtValue, fmtNum } from "./charts.js";
 
 function esc(s) {
@@ -26,7 +26,7 @@ function rangeButtons(current) {
   return `<div class="seg" role="group" aria-label="Year range">${mk("all", "2015–2024")}${mk("early", "2015–2019")}${mk("late", "2020–2024")}</div>`;
 }
 
-function factCards(query) {
+export function factCards(query) {
   const q = (query || "").trim().toLowerCase();
   const list = FACTS.filter((f) => !q || (f.label + " " + f.value + " " + f.detail).toLowerCase().includes(q));
   if (!list.length) return `<p class="empty">No figures match “${esc(query)}”. Try “GDP”, “population” or “inflation”.</p>`;
@@ -51,10 +51,10 @@ export function overview(ui) {
   </section>
   <section class="card">
     <h2>Do more with the figures</h2>
-    <p class="muted">Two things the tables alone cannot do: see where the people are, and put a naira figure from an earlier year into today's money. And four new pages: how Nigeria stands against its African peers and against the world, the year 2024 in ten numbers, and what the minimum wage was really worth.</p>
+    <p class="muted">Two things the tables alone cannot do: see where the people are, and put a naira figure from an earlier year into today's money. And five new pages: how Nigeria stands against its African peers and against the world, the year 2024 in ten numbers, what the minimum wage was really worth, and what the country owes.</p>
     <p><a class="btn" href="#/states">Map of all 36 states + FCT →</a> <a class="btn btn-ghost" href="#/tools">Inflation &amp; naira tools →</a></p>
     <p><a class="btn btn-ghost" href="#/rankings">Nigeria vs its African peers →</a> <a class="btn btn-ghost" href="#/zones">The six zones, compared →</a></p>
-    <p><a class="btn btn-ghost" href="#/world">Nigeria in the world →</a> <a class="btn btn-ghost" href="#/year">2024 in figures →</a> <a class="btn btn-ghost" href="#/wage">Wage checker →</a></p>
+    <p><a class="btn btn-ghost" href="#/world">Nigeria in the world →</a> <a class="btn btn-ghost" href="#/year">2024 in figures →</a> <a class="btn btn-ghost" href="#/wage">Wage checker →</a> <a class="btn btn-ghost" href="#/budget">Budget &amp; debt →</a></p>
   </section>
   ${chartCard("Population, 2015–2024", rangeButtons(ui.range) + lineChart(sliceSeries(SERIES.population, ui.range)), SERIES.population.source)}
   ${chartCard("Real GDP growth, 2015–2024", barChart(SERIES.gdpGrowth), SERIES.gdpGrowth.source, "2020 is the COVID-19 recession year. The World Bank series and the NBS headline differ for 2020–2024 because the NBS rebased GDP in 2024; the chart shows the World Bank series as published.")}
@@ -132,7 +132,7 @@ export function economyPage(ui) {
     <dl class="glance">
       <div><dt>Crude oil output</dt><dd>≈1.5 million barrels per day, 2024 average (OPEC secondary sources)</dd></div>
       <div><dt>Oil share of exports</dt><dd>About 88% of merchandise export earnings (NBS)</dd></div>
-      <div><dt>Public debt</dt><dd>₦121.67 trillion at end of Q1 2024 (Debt Management Office)</dd></div>
+      <div><dt>Public debt</dt><dd>₦121.67 trillion at end of Q1 2024 (Debt Management Office) — <a href="#/budget">see the debt, year by year →</a></dd></div>
       <div><dt>Electricity use</dt><dd>140.6 kWh per person in 2024 (World Bank) — down from 173.8 kWh in 2015</dd></div>
       <div><dt>Poverty</dt><dd>40.1% of people below the national poverty line, 2018/19 (NBS); 133 million people multidimensionally poor, 2022 (NBS/UNDP)</dd></div>
     </dl>
@@ -143,8 +143,8 @@ export function healthPage() {
   return `
   <section class="page-head"><h1>Health</h1><p class="lede">Life expectancy has risen every year since 2015, to 54.6 years in 2024 — but it remains among the lowest in the world, and child mortality is still very high.</p></section>
   <div class="hero-kpis">${["life", "u5m"].map((id) => FACTS.find((f) => f.id === id)).map(kpi).join("")}
-  <a class="kpi" href="#/health"><span class="kpi-value">4.2%</span><span class="kpi-label">Health spending</span><span class="kpi-detail">% of GDP, 2023 · World Bank, World Development Indicators</span></a>
-  <a class="kpi" href="#/health"><span class="kpi-value">50.7%</span><span class="kpi-label">Births attended by skilled staff</span><span class="kpi-detail">2022 · World Bank, World Development Indicators</span></a></div>
+  <a class="kpi" href="#/health"><span class="kpi-value">4.2%</span><span class="kpi-label">Health spending</span><span class="kpi-detail">% of GDP, 2023 · ${WB}</span></a>
+  <a class="kpi" href="#/health"><span class="kpi-value">50.7%</span><span class="kpi-label">Births attended by skilled staff</span><span class="kpi-detail">2022 · ${WB}</span></a></div>
   ${chartCard("Life expectancy at birth, 2015–2024", lineChart(SERIES.lifeExpectancy), SERIES.lifeExpectancy.source, "Up 2.7 years since 2015. The global average is above 70 years.")}
   ${chartCard("Under-5 mortality, 2015–2024", barChart(SERIES.under5Mortality, { color: "#b3402a" }), SERIES.under5Mortality.source, "About 116 of every 1,000 children born die before their fifth birthday — one of the highest rates in the world. The fall over the decade is slow.")}
   ${chartCard("Health expenditure, 2015–2023", barChart(SERIES.healthSpend, { color: "#149a6d" }), SERIES.healthSpend.source, "Total health spending — government, private and donor — is about 4% of GDP, low by world standards. Most of it is paid out of pocket.")}
@@ -213,6 +213,11 @@ export function statesPage(ui) {
   };
   return `
   <section class="page-head"><h1>States</h1><p class="lede">All 36 states and the Federal Capital Territory, by the 2006 census — the last census Nigeria has held. Click a column heading to sort; use the search to filter.</p></section>
+  <section class="card">
+    <h2>Nigeria on the map</h2>
+    <p class="muted">A geographic map — every state where it sits in the country, coloured by its geopolitical zone. Select a state to see its figures, including its capital.</p>
+    <div id="nigeria-geomap"><p class="muted">Loading the map…</p></div>
+  </section>
   <section class="card">
     <h2>Nigeria, state by state</h2>
     <p class="muted">Tile map — each square is one state, placed where it sits in the country and coloured by its geopolitical zone. Select a square to see that state's figures.</p>
@@ -308,6 +313,93 @@ export function toolsPage() {
   </section>`;
 }
 
+function fmtNGN(n) {
+  return "₦" + Math.round(n).toLocaleString("en-US");
+}
+
+function perPersonDebt(year) {
+  const i = DEBT.years.indexOf(year);
+  if (i < 0) return null;
+  return (DEBT.values[i] * 1e12) / SERIES.population.values[SERIES.population.years.indexOf(year)];
+}
+
+function debtTable() {
+  const rows = DEBT.years.map((y, i) => {
+    const prev = i ? DEBT.values[i - 1] : null;
+    const chg = prev === null ? "—" : "+" + (((DEBT.values[i] / prev) - 1) * 100).toFixed(1) + "%";
+    return `<tr><td><strong>${y}</strong></td><td class="num"><strong>${DEBT.values[i].toFixed(2)}</strong></td><td class="num">${chg}</td><td class="num">${fmtNGN(perPersonDebt(y))}</td></tr>`;
+  }).join("");
+  return `<div class="table-wrap"><table class="data-table">
+    <thead><tr><th>Year-end</th><th>Debt (₦ trillion)</th><th>Change</th><th>Debt per person</th></tr></thead>
+    <tbody>${rows}</tbody></table></div>`;
+}
+
+export function budgetPage() {
+  const q1 = 121.67e12 / SERIES.population.values[SERIES.population.years.indexOf(2024)];
+  return `
+  <section class="page-head"><h1>Budget &amp; Debt</h1><p class="lede">What the country owes, and what the federal government planned to spend in 2024 — the debt stock nearly eight times its 2015 level, and almost a third of the budget borrowed.</p></section>
+  ${chartCard("Total public debt, 2015–2023", lineChart(DEBT, { color: "#b3402a", format: (v) => "₦" + v.toFixed(0) + "tn" }), DEBT.source, "The 2023 jump is mostly the securitisation of Central Bank Ways and Means advances (₦22.7 trillion) — overdrafts to the government turned into bonds and added to the published debt stock, on top of fresh borrowing and the naira float lifting the naira value of dollar debt.")}
+  <section class="card">
+    <h2>The debt in a table</h2>
+    ${debtTable()}
+    <p class="source">Debt per person divides the year's debt by that year's population (${WB}, SP.POP.TOTL). The latest published figure is ₦121.67 trillion at the end of Q1 2024 (Debt Management Office) — about ${fmtNGN(q1)} per person.</p>
+    <p><button type="button" class="btn" id="budget-download">Download the debt series (CSV)</button></p>
+  </section>
+  <section class="card">
+    <h2>The 2024 budget</h2>
+    <p class="muted">The 2024 Appropriation Act, signed in January 2024: what the federal government planned to spend, take in, and borrow.</p>
+    <div class="hero-kpis">${["budget-total", "budget-revenue", "budget-deficit", "budget-debt"].map((id) => FACTS.find((f) => f.id === id)).map(kpi).join("")}</div>
+    <ul class="notes-list">
+      <li><strong>Nearly a third of the budget is borrowing.</strong> Spending of ₦28.78 trillion against revenue of ₦19.60 trillion leaves a ₦9.18 trillion gap, filled by borrowing — which is why the debt keeps rising.</li>
+      <li><strong>Debt service eats the budget.</strong> ₦8.25 trillion — 29% of all spending — goes on interest and repayments before a naira is spent on roads, schools or hospitals.</li>
+    </ul>
+    <p class="source">Source: Budget Office of the Federation, 2024 Appropriation Act; Debt Management Office.</p>
+  </section>
+  <section class="card">
+    <h2>What you owe</h2>
+    <p class="muted">Pick a year and see what the public debt was worth per Nigerian then — and how many times over it has grown since 2015.</p>
+    <div class="tool-form">
+      <label>Year
+        <select id="debt-year" aria-label="Year">${DEBT.years.map((y) => `<option value="${y}"${y === 2023 ? " selected" : ""}>${y}</option>`).join("")}</select>
+      </label>
+    </div>
+    <div id="debt-result" class="tool-result" aria-live="polite"></div>
+  </section>`;
+}
+
+function mountBudget() {
+  const yearEl = document.getElementById("debt-year");
+  const out = document.getElementById("debt-result");
+  if (!yearEl || !out) return;
+  function calc() {
+    const y = Number(yearEl.value);
+    const i = DEBT.years.indexOf(y);
+    const pp = perPersonDebt(y);
+    const mult = DEBT.values[i] / DEBT.values[0];
+    const prev = i ? (((DEBT.values[i] / DEBT.values[i - 1]) - 1) * 100).toFixed(1) : null;
+    out.innerHTML =
+      `<p class="tool-answer">At the end of ${y}, public debt was <strong>${fmtNGN(pp)}</strong> for every Nigerian.</p>` +
+      `<p class="muted">The debt stock was ₦${DEBT.values[i].toFixed(2)} trillion — ${mult.toFixed(1)}× the ₦12.60 trillion of 2015` +
+      (prev === null ? "." : `, and ${prev}% higher than the year before.`) + `</p>` +
+      `<p class="source">Source: ${esc(DEBT.source)} Population: ${WB} (SP.POP.TOTL), ${y}.</p>`;
+  }
+  yearEl.addEventListener("input", calc);
+  document.getElementById("budget-download").addEventListener("click", () => {
+    import("./csv.js").then(({ rowsToCsv, downloadCsv }) => {
+      const rows = [["Year-end", "Total public debt (NGN trillion)", "Change vs previous year (%)", "Debt per person (NGN)"]];
+      DEBT.years.forEach((y, i) => {
+        const prev = i ? (((DEBT.values[i] / DEBT.values[i - 1]) - 1) * 100).toFixed(1) : "";
+        rows.push([y, DEBT.values[i].toFixed(2), prev, Math.round(perPersonDebt(y))]);
+      });
+      rows.push([]);
+      rows.push(["Source", DEBT.source]);
+      const ok = downloadCsv("naijastats-public-debt.csv", rowsToCsv(rows));
+      if (!ok) alert("The download was blocked by the browser. Allow downloads from this site and try again.");
+    });
+  });
+  calc();
+}
+
 export async function enhance(path, ui) {
   if (path === "/states") {
     const box = document.getElementById("nigeria-map");
@@ -315,6 +407,13 @@ export async function enhance(path, ui) {
       const { renderMap } = await import("./map.js");
       renderMap(box, ui);
     }
+    const geo = document.getElementById("nigeria-geomap");
+    if (geo) {
+      const { renderGeoMap } = await import("./geomap.js");
+      renderGeoMap(geo, ui);
+    }
+  } else if (path === "/budget") {
+    mountBudget();
   } else if (path === "/tools") {
     const { mountTools } = await import("./tools.js");
     mountTools();
@@ -451,6 +550,7 @@ export const ROUTES = {
   "/": overview,
   "/population": populationPage,
   "/economy": economyPage,
+  "/budget": budgetPage,
   "/health": healthPage,
   "/education": educationPage,
   "/states": statesPage,

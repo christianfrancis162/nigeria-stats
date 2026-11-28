@@ -1,3 +1,4 @@
+import { WB } from "./data.js";
 import { rowsToCsv, downloadCsv } from "./csv.js";
 
 function esc(s) {
@@ -25,7 +26,7 @@ const WORLD = [
   },
 ];
 
-const WORLD_SOURCES = "World Bank, World Development Indicators — population SP.POP.TOTL, GDP per capita NY.GDP.PCAP.CD, life expectancy SP.DYN.LE00.IN, internet users IT.NET.USER.ZS, access to electricity EG.ELC.ACCS.ZS, fertility SP.DYN.TFRT.IN, GDP growth NY.GDP.MKTP.KD.ZG, urban population SP.URB.TOTL.IN.ZS, under-5 mortality SH.DYN.MORT, adult literacy SE.ADT.LITR.ZS; all 2024, fetched 27 November 2026.";
+const WORLD_SOURCES = WB + " — population SP.POP.TOTL, GDP per capita NY.GDP.PCAP.CD, life expectancy SP.DYN.LE00.IN, internet users IT.NET.USER.ZS, access to electricity EG.ELC.ACCS.ZS, fertility SP.DYN.TFRT.IN, GDP growth NY.GDP.MKTP.KD.ZG, urban population SP.URB.TOTL.IN.ZS, under-5 mortality SH.DYN.MORT, adult literacy SE.ADT.LITR.ZS; all 2024.";
 
 function fmtPop(n) {
   if (n >= 1e9) return (n / 1e9).toFixed(2) + "bn";

@@ -30,21 +30,6 @@ function navLabel(views, path) {
   return item ? item.label : "Nigeria in Numbers";
 }
 
-function esc(s) {
-  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-}
-
-function factGridHTML(facts, query) {
-  const q = (query || "").trim().toLowerCase();
-  const list = facts.filter((f) =>
-    !q || (f.label + " " + f.value + " " + f.detail).toLowerCase().includes(q));
-  if (!list.length)
-    return `<p class="empty">No figures match “${esc(query)}”. Try “GDP”, “population” or “inflation”.</p>`;
-  return `<div class="fact-grid">${list.map((f) =>
-    `<a class="kpi" href="#/${f.section}"><span class="kpi-value">${esc(f.value)}</span>` +
-    `<span class="kpi-label">${esc(f.label)}</span><span class="kpi-detail">${esc(f.detail)}</span></a>`).join("")}</div>`;
-}
-
 let renderSeq = 0;
 
 async function render() {
@@ -95,9 +80,9 @@ document.addEventListener("click", (ev) => {
 document.addEventListener("input", async (ev) => {
   if (ev.target.id === "fact-search") {
     ui.factQuery = ev.target.value;
-    const [, data] = await loadModules();
+    const [views] = await loadModules();
     const box = document.getElementById("fact-results");
-    if (box) box.innerHTML = factGridHTML(data.FACTS, ui.factQuery);
+    if (box) box.innerHTML = views.factCards(ui.factQuery);
   } else if (ev.target.id === "state-search") {
     ui.stateQuery = ev.target.value;
     const pos = ev.target.selectionStart;

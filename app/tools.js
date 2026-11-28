@@ -1,4 +1,4 @@
-import { SERIES, FX_RATE, POVERTY_LINE } from "./data.js";
+import { SERIES, FX_RATE, POVERTY_LINE, CPI_SOURCE } from "./data.js";
 
 function fmtNGN(n) {
   return "₦" + Math.round(n).toLocaleString("en-US");
@@ -45,13 +45,13 @@ function wireInflation() {
       out.innerHTML =
         `<p class="tool-answer">${fmtNGN(amount)} in ${year} buys what <strong>${fmtNGN(now)}</strong> buys in 2024.</p>` +
         `<p class="muted">Prices rose ${((factor - 1) * 100).toFixed(0)}% between ${year} and 2024. Working: ${working}.</p>` +
-        `<p class="source">Source: NBS Consumer Price Index / World Bank, World Development Indicators (FP.CPI.TOTL.ZG), annual average inflation ${year + 1}–2024.</p>`;
+        `<p class="source">Source: ${CPI_SOURCE}, annual average inflation ${year + 1}–2024.</p>`;
     } else {
       const then = amount / factor;
       out.innerHTML =
         `<p class="tool-answer">${fmtNGN(amount)} in 2024 buys what <strong>${fmtNGN(then)}</strong> bought in ${year}.</p>` +
         `<p class="muted">That is a ${((1 - 1 / factor) * 100).toFixed(0)}% loss of buying power since ${year}. Working: ${working}.</p>` +
-        `<p class="source">Source: NBS Consumer Price Index / World Bank, World Development Indicators (FP.CPI.TOTL.ZG), annual average inflation ${year + 1}–2024.</p>`;
+        `<p class="source">Source: ${CPI_SOURCE}, annual average inflation ${year + 1}–2024.</p>`;
     }
   }
 

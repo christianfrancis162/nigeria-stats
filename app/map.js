@@ -1,6 +1,6 @@
 import { STATES, STATE_TILES } from "./data.js";
 
-const ZONE_COLORS = {
+export const ZONE_COLORS = {
   "North West": "#0b6b4a",
   "North East": "#a67c00",
   "North Central": "#149a6d",
